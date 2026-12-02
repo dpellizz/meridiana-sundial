@@ -96,16 +96,18 @@ python -m pip install PySide6
 python anteprima.py
 ```
 
-La finestra permette di modificare in tempo reale:
+La finestra mostra nella colonna sinistra tutti i parametri definiti in
+`CONFIGURAZIONE`, organizzati negli stessi gruppi gerarchici di
+[`parametri.py`](parametri.py). La colonna è scorrevole quando i controlli
+non entrano nella finestra. I valori numerici, booleani e testuali sono
+modificabili direttamente; liste e colori sono modificabili come valori JSON
+(usare `null` per `None`). Ogni modifica aggiorna automaticamente l'anteprima
+nella colonna destra.
 
-- latitudine e longitudine;
-- larghezza e altezza;
-- inclinazione nord ed est;
-- altezza dello gnomone;
-- posizione della punta dello gnomone;
-- aggiornamento dell'anteprima;
-- zoom con la rotellina;
-- esportazione SVG e PDF.
+Sono inoltre disponibili:
+
+- zoom con la rotellina sull'anteprima;
+- esportazione SVG e PDF della scena visualizzata.
 
 L'anteprima, l'SVG e il PDF condividono la stessa scena 2D. In questo modo
 ciò che viene visualizzato è la stessa geometria che viene esportata.

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import sys
+from copy import deepcopy
 
 from renderer_pdf import export_pdf
 from renderer_svg import export_svg
@@ -19,7 +21,12 @@ def main():
             "'python -m pip install PySide6'."
         ) from error
 
-    from parametri import PROFILO_ATTIVO
+    from parametri import (
+        CONFIGURAZIONE,
+        PROFILI,
+        PROFILO_ATTIVO,
+        _unisci_configurazione,
+    )
 
     class Preview(QtWidgets.QWidget):
         def __init__(self):
@@ -98,51 +105,112 @@ def main():
 
             panel = QtWidgets.QWidget()
             layout = QtWidgets.QHBoxLayout(panel)
-            controls = QtWidgets.QFormLayout()
-            for key, label, minimum, maximum, decimals in (
-                ("latitudine", "Latitudine", -90, 90, 6),
-                ("longitudine", "Longitudine", -180, 180, 6),
-                ("larghezza", "Larghezza (mm)", 1, 10000, 2),
-                ("altezza", "Altezza (mm)", 1, 10000, 2),
-                ("inclinazione_nord", "Inclinazione nord", -90, 0, 2),
-                ("inclinazione_est", "Inclinazione est", -180, 180, 2),
-                ("altezza_gnomone", "Altezza gnomone (mm)", 0.1, 10000, 2),
-                ("posizione_x_punta_gnomone", "Posizione X punta", 0, 1, 4),
-                ("posizione_y_punta_gnomone", "Posizione Y punta", 0, 1, 4),
-            ):
-                field = QtWidgets.QDoubleSpinBox()
-                field.setRange(minimum, maximum)
-                field.setDecimals(decimals)
-                field.valueChanged.connect(self.schedule_refresh)
-                self.fields[key] = field
-                controls.addRow(label, field)
+            controls = QtWidgets.QWidget()
+            controls_layout = QtWidgets.QVBoxLayout(controls)
+            controls_layout.setContentsMargins(0, 0, 0, 0)
+            self.controls_layout = controls_layout
+
+            scroll = QtWidgets.QScrollArea()
+            scroll.setWidgetResizable(True)
+            scroll.setMinimumWidth(390)
+            scroll.setWidget(controls)
 
             self.status = QtWidgets.QLabel()
-            controls.addRow(self.status)
+            self.status.setWordWrap(True)
             svg_button = QtWidgets.QPushButton("Esporta SVG")
             pdf_button = QtWidgets.QPushButton("Esporta PDF")
             svg_button.clicked.connect(self.export_svg)
             pdf_button.clicked.connect(self.export_pdf)
-            controls.addRow(svg_button)
-            controls.addRow(pdf_button)
-            layout.addLayout(controls)
+            self.load_defaults()
+            controls_layout.addWidget(self.status)
+            controls_layout.addWidget(svg_button)
+            controls_layout.addWidget(pdf_button)
+            controls_layout.addStretch()
+            layout.addWidget(scroll)
             layout.addWidget(self.preview, 1)
             self.setCentralWidget(panel)
             self.resize(1100, 700)
-            self.load_defaults()
+
+        def _make_field(self, path, value):
+            if isinstance(value, bool):
+                field = QtWidgets.QCheckBox()
+                field.setChecked(value)
+                field.stateChanged.connect(self.schedule_refresh)
+            elif isinstance(value, (int, float)) and not isinstance(value, bool):
+                if isinstance(value, int):
+                    field = QtWidgets.QSpinBox()
+                    field.setRange(-1000000, 1000000)
+                else:
+                    field = QtWidgets.QDoubleSpinBox()
+                    field.setRange(-1000000.0, 1000000.0)
+                    field.setDecimals(6)
+                field.setValue(value)
+                field.valueChanged.connect(self.schedule_refresh)
+            elif isinstance(value, str):
+                field = QtWidgets.QLineEdit(value)
+                field.textChanged.connect(self.schedule_refresh)
+            else:
+                field = QtWidgets.QLineEdit(json.dumps(value, ensure_ascii=False))
+                field.setToolTip(
+                    "Valore JSON: usare null per None e liste per tuple."
+                )
+                field.textChanged.connect(self.schedule_refresh)
+
+            self.fields[path] = field
+            return field
+
+        def _add_parameters(self, parent_layout, values, path=()):
+            form = QtWidgets.QFormLayout()
+            form.setFieldGrowthPolicy(
+                QtWidgets.QFormLayout.ExpandingFieldsGrow
+            )
+            parent_layout.addLayout(form)
+            for key, value in values.items():
+                current_path = path + (key,)
+                label = key.replace("_", " ").capitalize()
+                if isinstance(value, dict):
+                    group = QtWidgets.QGroupBox(label)
+                    group_layout = QtWidgets.QVBoxLayout(group)
+                    self._add_parameters(
+                        group_layout, value, current_path
+                    )
+                    parent_layout.addWidget(group)
+                else:
+                    form.addRow(
+                        label,
+                        self._make_field(current_path, value),
+                    )
 
         def load_defaults(self):
-            from parametri import get_parametri
-            defaults = get_parametri(profilo=PROFILO_ATTIVO)
-            for key, field in self.fields.items():
-                field.setValue(defaults[key])
+            defaults = deepcopy(CONFIGURAZIONE)
+            if PROFILO_ATTIVO:
+                defaults = _unisci_configurazione(
+                    defaults, PROFILI[PROFILO_ATTIVO]
+                )
+            self._add_parameters(self.controls_layout, defaults)
             self.refresh()
 
+        def _field_value(self, field):
+            if isinstance(field, QtWidgets.QCheckBox):
+                return field.isChecked()
+            if isinstance(field, (QtWidgets.QSpinBox, QtWidgets.QDoubleSpinBox)):
+                return field.value()
+            text = field.text()
+            if isinstance(field, QtWidgets.QLineEdit):
+                try:
+                    return json.loads(text)
+                except json.JSONDecodeError:
+                    return text
+            return text
+
         def values(self):
-            return {
-                "profilo": PROFILO_ATTIVO,
-                **{key: field.value() for key, field in self.fields.items()},
-            }
+            values = {}
+            for path, field in self.fields.items():
+                current = values
+                for key in path[:-1]:
+                    current = current.setdefault(key, {})
+                current[path[-1]] = self._field_value(field)
+            return values
 
         def schedule_refresh(self):
             self.timer.start()

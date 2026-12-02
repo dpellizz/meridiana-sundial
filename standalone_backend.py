@@ -266,7 +266,7 @@ def _capture_object(scene, obj):
 
 def generate_scene(**changes):
     """Genera una Scene usando la logica matematica esistente."""
-    from parametri import PROFILO_ATTIVO, get_parametri
+    from parametri import PARAMETRI, PROFILO_ATTIVO, get_parametri
 
     if "profilo" not in changes and PROFILO_ATTIVO:
         changes["profilo"] = PROFILO_ATTIVO
@@ -281,11 +281,28 @@ def generate_scene(**changes):
     meridiana.Part = sys.modules["Part"]
     meridiana.Gui = gui
     disabled = dict(changes)
-    disabled.update(
-        esporta_pdf_scala_1_1=False,
-        esporta_svg_scala_1_1=False,
-        crea_gnomone=False,
-    )
+    if any(
+        key not in PARAMETRI and key != "profilo"
+        for key in changes
+    ):
+        disabled["pdf"] = dict(
+            disabled.get("pdf", {}),
+            esporta_scala_1_1=False,
+        )
+        disabled["svg"] = dict(
+            disabled.get("svg", {}),
+            esporta_scala_1_1=False,
+        )
+        disabled["output"] = dict(
+            disabled.get("output", {}),
+            gnomone=False,
+        )
+    else:
+        disabled.update(
+            esporta_pdf_scala_1_1=False,
+            esporta_svg_scala_1_1=False,
+            crea_gnomone=False,
+        )
     meridiana.crea(**disabled)
 
     for obj in document.Objects:
