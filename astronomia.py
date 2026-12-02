@@ -69,7 +69,7 @@ def equazione_del_tempo(giorno, anno):
     """Differenza in minuti tra tempo solare apparente e medio.
 
     Oscilla tra circa -14 e +16 minuti; e' all'origine della
-    forma a "8" dell'analemma.
+    forma a "8" della lemniscata.
     """
 
     g = angolo_gamma(giorno, anno)
@@ -139,7 +139,7 @@ def vettore_sole(declinazione, angolo_orario, latitudine):
 
 
 # ============================================================
-# ANGOLO ORARIO PER L'ANALEMMA
+# ANGOLO ORARIO PER LA LEMNISCATA
 # ============================================================
 
 def correzione_riferimento_minuti(parametri, riferimento):
@@ -180,16 +180,16 @@ def angolo_orario_ora(ora, parametri):
     return math.radians(minuti * 0.25)
 
 
-def angolo_orario_analemma(giorno, parametri):
-    """Angolo orario (radianti) del Sole all'ora fissa dell'analemma.
+def angolo_orario_lemniscata(giorno, parametri):
+    """Angolo orario (radianti) del Sole all'ora fissa della lemniscata.
 
     Include l'equazione del tempo del giorno, quindi varia durante
-    l'anno e disegna l'analemma.
+    l'anno e disegna la lemniscata.
     """
 
     anno = parametri["anno"]
 
-    ora = parametri["ora_analemma"]
+    ora = parametri["ora_lemniscata"]
 
     E = equazione_del_tempo(
         giorno,
@@ -202,7 +202,7 @@ def angolo_orario_analemma(giorno, parametri):
 
     minuti += correzione_riferimento_minuti(
         parametri,
-        parametri["riferimento_analemma"]
+        parametri["riferimento_temporale_lemniscate"]
     )
 
     # 15 gradi per ora = 0.25 gradi per minuto
@@ -218,7 +218,7 @@ def conversione_ora_civile(ora_solare, giorno, parametri):
     """Converte un'ora solare apparente (ore decimali) in ora civile.
 
     Sottrae l'equazione del tempo e la correzione del riferimento
-    scelto per l'analemma.
+    scelto per la lemniscata.
     """
 
     E = equazione_del_tempo(
@@ -226,7 +226,7 @@ def conversione_ora_civile(ora_solare, giorno, parametri):
         parametri["anno"]
     )
 
-    riferimento = parametri["riferimento_analemma"]
+    riferimento = parametri["riferimento_temporale_lemniscate"]
 
     correzione_riferimento = correzione_riferimento_minuti(
         parametri,
