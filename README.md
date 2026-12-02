@@ -96,13 +96,15 @@ python -m pip install PySide6
 python anteprima.py
 ```
 
-La finestra mostra nella colonna sinistra tutti i parametri definiti in
-`CONFIGURAZIONE`, organizzati negli stessi gruppi gerarchici di
-[`parametri.py`](parametri.py). La colonna è scorrevole quando i controlli
-non entrano nella finestra. I valori numerici, booleani e testuali sono
-modificabili direttamente; liste e colori sono modificabili come valori JSON
-(usare `null` per `None`). Ogni modifica aggiorna automaticamente l'anteprima
-nella colonna destra.
+La finestra mostra nella colonna sinistra i parametri utili alla geometria e
+alla visualizzazione, organizzati negli stessi gruppi gerarchici di
+[`parametri.py`](parametri.py). I parametri tecnici di esportazione e
+diagnostica sono mantenuti fuori dall'anteprima. La colonna è scorrevole quando
+i controlli non entrano nella finestra. I valori numerici, booleani e testuali
+sono modificabili direttamente; liste e colori sono modificabili come valori
+JSON (usare `null` per `None`), mentre i colori si scelgono con un color
+picker. Ogni modifica aggiorna automaticamente l'anteprima nella colonna
+destra.
 
 Sono inoltre disponibili:
 

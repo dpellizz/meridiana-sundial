@@ -12,6 +12,99 @@ from scene import Circle, Line, Polyline, Rectangle, Text
 from standalone_backend import generate_scene
 
 
+PARAMETRI_ANTEPRIMA = {
+    "luogo": {
+        "latitudine": None,
+        "longitudine": None,
+    },
+    "quadrante": {
+        "inclinazione_nord": None,
+        "inclinazione_est": None,
+        "larghezza": None,
+        "altezza": None,
+    },
+    "gnomone": {
+        "altezza_gnomone": None,
+        "raggio": None,
+        "raggio_punti_riferimento": None,
+        "angolo_limite_nodus_rettangolare": None,
+        "posizione_punta": {
+            "posizione_x": None,
+            "posizione_y": None,
+        },
+    },
+    "curve_calendariali": {
+        "definizioni": None,
+        "campioni": None,
+        "oltre_illuminazione": None,
+    },
+    "punti_data": {
+        "istanti": None,
+        "diametro": None,
+    },
+    "lemniscate": {
+        "abilitato": None,
+        "per_ogni_ora_illuminata": None,
+        "oltre_illuminazione": None,
+        "ora": None,
+        "passo_minuti": None,
+        "campioni_giornalieri": None,
+        "periodo": None,
+    },
+    "tempo": {
+        "anno": None,
+        "riferimento_orario": None,
+        "meridiano_centrale_fuso": None,
+    },
+    "output": {
+        "linee_orarie": None,
+        "piastra": None,
+        "gnomone": None,
+        "riferimento_gnomone": None,
+    },
+    "etichette": {
+        "descrittive": None,
+        "linee_orarie": None,
+        "curve_calendariali": None,
+    },
+    "stile": {
+        "spessore_linee": None,
+        "spessore_riferimento_gnomone": None,
+        "spessore_linee_orarie": None,
+        "linee_orarie_tratteggiate": None,
+        "limita_linee_orarie_ai_solstizi": None,
+        "tratto_linee_orarie": None,
+        "spazio_linee_orarie": None,
+        "spessore_lemniscate": None,
+        "margine_etichette": None,
+        "dimensione_testo": None,
+        "dimensione_titolo": None,
+    },
+    "colori": {
+        "piastra": None,
+        "linee_orarie": None,
+        "mezzogiorno": None,
+        "curve_calendariali": None,
+        "lemniscate": None,
+        "lemniscate_mezzore": None,
+        "lemniscate_5_minuti": None,
+        "gnomone": None,
+    },
+}
+
+
+def _filtra_configurazione(configurazione, schema):
+    filtrata = {}
+    for key, sotto_schema in schema.items():
+        valore = configurazione[key]
+        filtrata[key] = (
+            _filtra_configurazione(valore, sotto_schema)
+            if isinstance(sotto_schema, dict)
+            else valore
+        )
+    return filtrata
+
+
 def main():
     try:
         from PySide6 import QtCore, QtGui, QtWidgets
@@ -136,6 +229,18 @@ def main():
                 field = QtWidgets.QCheckBox()
                 field.setChecked(value)
                 field.stateChanged.connect(self.schedule_refresh)
+            elif (
+                path[0] == "colori"
+                and isinstance(value, (list, tuple))
+                and len(value) == 3
+            ):
+                field = QtWidgets.QPushButton()
+                field.setProperty("color_value", tuple(value))
+                field.clicked.connect(
+                    lambda _checked=False, button=field:
+                    self._choose_color(button)
+                )
+                self._update_color_button(field)
             elif isinstance(value, (int, float)) and not isinstance(value, bool):
                 if isinstance(value, int):
                     field = QtWidgets.QSpinBox()
@@ -158,6 +263,32 @@ def main():
 
             self.fields[path] = field
             return field
+
+        def _update_color_button(self, field):
+            red, green, blue = field.property("color_value")
+            color = QtGui.QColor.fromRgbF(red, green, blue)
+            field.setText(color.name().upper())
+            field.setStyleSheet(
+                "QPushButton { background-color: %s; }" % color.name()
+            )
+
+        def _choose_color(self, field):
+            red, green, blue = field.property("color_value")
+            initial = QtGui.QColor.fromRgbF(red, green, blue)
+            color = QtWidgets.QColorDialog.getColor(
+                initial, self, "Scegli colore"
+            )
+            if color.isValid():
+                field.setProperty(
+                    "color_value",
+                    (
+                        color.redF(),
+                        color.greenF(),
+                        color.blueF(),
+                    ),
+                )
+                self._update_color_button(field)
+                self.schedule_refresh()
 
         def _add_parameters(self, parent_layout, values, path=()):
             form = QtWidgets.QFormLayout()
@@ -187,12 +318,17 @@ def main():
                 defaults = _unisci_configurazione(
                     defaults, PROFILI[PROFILO_ATTIVO]
                 )
+            defaults = _filtra_configurazione(
+                defaults, PARAMETRI_ANTEPRIMA
+            )
             self._add_parameters(self.controls_layout, defaults)
             self.refresh()
 
         def _field_value(self, field):
             if isinstance(field, QtWidgets.QCheckBox):
                 return field.isChecked()
+            if isinstance(field, QtWidgets.QPushButton):
+                return list(field.property("color_value"))
             if isinstance(field, (QtWidgets.QSpinBox, QtWidgets.QDoubleSpinBox)):
                 return field.value()
             text = field.text()
@@ -204,7 +340,7 @@ def main():
             return text
 
         def values(self):
-            values = {}
+            values = {"profilo": PROFILO_ATTIVO}
             for path, field in self.fields.items():
                 current = values
                 for key in path[:-1]:
