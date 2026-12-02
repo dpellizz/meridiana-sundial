@@ -1,7 +1,10 @@
-# Meridiana: dal cielo al quadrante
+# Meridiana — Parametric Sundial Generator
 
-> **Una meridiana parametrica, astronomicamente calcolata e pronta per
-> FreeCAD, SVG e PDF.**
+> **Una meridiana parametrica, astronomically calculated and ready for
+> FreeCAD, SVG and PDF.**
+
+Generate precise, printable sundials from solar geometry, equation of time
+and real-world quadrants.
 
 Questo progetto trasforma la geometria apparente del Sole in un quadrante
 reale: linee orarie, curve calendariali, lemniscate orarie, punti di
