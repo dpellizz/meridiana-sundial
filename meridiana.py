@@ -17,7 +17,7 @@ from parametri import get_parametri
 
 from astronomia import (
     declinazione_solare,
-    angolo_orario_analemma,
+    angolo_orario_lemniscata,
     angolo_orario_ora
 )
 
@@ -1502,13 +1502,13 @@ def crea_curve_calendariali(
 # ANALemma
 # ============================================================
 
-def giorni_analemma(p):
+def giorni_periodo_lemniscate(p):
 
     giorni_anno = (
         366 if calendar.isleap(p["anno"]) else 365
     )
 
-    periodo = p["periodo_analemma"]
+    periodo = p["periodo_lemniscata"]
 
     if periodo == "anno_intero":
         giorni = range(1, giorni_anno + 1)
@@ -1540,7 +1540,7 @@ def giorni_analemma(p):
                 solstizio_estivo + 1
             ))
 
-    campioni = p["campioni_giornalieri_analemma"]
+    campioni = p["campioni_giornalieri_lemniscata"]
 
     return [
         giorno + indice / campioni
@@ -1549,12 +1549,12 @@ def giorni_analemma(p):
     ]
 
 
-def ore_analemma(p):
+def ore_lemniscate(p):
 
-    if not p["analemma_per_ogni_ora_illuminata"]:
-        return [p["ora_analemma"]]
+    if not p["lemniscate_per_ogni_ora_illuminata"]:
+        return [p["ora_lemniscata"]]
 
-    passo = p["passo_analemma_minuti"]
+    passo = p["passo_lemniscate_minuti"]
 
     return [
         minuti / 60.0
@@ -1566,7 +1566,7 @@ def ore_analemma(p):
     ]
 
 
-def suffisso_analemma(ora):
+def suffisso_lemniscata(ora):
 
     minuti = round(ora * 60)
 
@@ -1579,20 +1579,20 @@ def suffisso_analemma(ora):
     )
 
 
-def colore_analemma(ora, p):
+def colore_lemniscate(ora, p):
 
     minuti = round(ora * 60) % 60
 
     if minuti == 0:
-        return p["colore_analemma"]
+        return p["colore_lemniscate"]
 
     if minuti == 30:
-        return p["colore_analemma_mezzore"]
+        return p["colore_lemniscate_mezzore"]
 
-    return p["colore_analemma_5_minuti"]
+    return p["colore_lemniscate_5_minuti"]
 
 
-def crea_analemma(
+def crea_lemniscate_orarie(
     doc,
     gruppo,
     p,
@@ -1600,30 +1600,30 @@ def crea_analemma(
     y0
 ):
 
-    if not p["crea_analemma"]:
+    if not p["crea_lemniscate_orarie"]:
         return
 
     anno = p["anno"]
 
     z = p["quota_z_geometrie"]
 
-    orari = ore_analemma(p)
+    orari = ore_lemniscate(p)
 
     for ora in orari:
 
         parametri_ora = p.copy()
-        parametri_ora["ora_analemma"] = ora
+        parametri_ora["ora_lemniscata"] = ora
 
         punti = []
 
-        for giorno in giorni_analemma(p):
+        for giorno in giorni_periodo_lemniscate(p):
 
             delta = declinazione_solare(
                 giorno,
                 anno
             )
 
-            H = angolo_orario_analemma(
+            H = angolo_orario_lemniscata(
                 giorno,
                 parametri_ora
             )
@@ -1632,7 +1632,7 @@ def crea_analemma(
                 p,
                 delta,
                 H,
-                controlla_illuminazione=not p["disegna_analemma_oltre_illuminazione"]
+                controlla_illuminazione=not p["disegna_lemniscate_oltre_illuminazione"]
             )
 
             if ombra is None:
@@ -1655,20 +1655,20 @@ def crea_analemma(
 
                 punti.append(None)
 
-        suffisso = suffisso_analemma(ora)
+        suffisso = suffisso_lemniscata(ora)
 
         crea_segmenti_curva(
 
             doc,
             gruppo,
 
-            "Analemma_" + suffisso,
+            "Lemniscata_" + suffisso,
 
             punti,
 
-            colore_analemma(ora, p),
+            colore_lemniscate(ora, p),
 
-            p["spessore_analemma"]
+            p["spessore_lemniscate"]
 
         )
 
@@ -1695,11 +1695,11 @@ def crea_punti_orari(doc, gruppo, p, x0, y0):
         )
 
         parametri_istante = p.copy()
-        parametri_istante["ora_analemma"] = (
+        parametri_istante["ora_lemniscata"] = (
             ora + minuto / 60.0
         )
 
-        H = angolo_orario_analemma(
+        H = angolo_orario_lemniscata(
             giorno,
             parametri_istante
         )
@@ -2246,11 +2246,11 @@ def crea(**modifiche):
         "03 - Equinozi e solstizi"
     )
 
-    g_analemma = crea_gruppo(
+    g_lemniscata = crea_gruppo(
         doc,
         root,
-        "Analemma",
-        "04 - Analemma solare"
+        "Lemniscata",
+        "04 - Lemniscate orarie"
     )
 
     g_punti = crea_gruppo(
@@ -2302,11 +2302,11 @@ def crea(**modifiche):
         y0
     )
 
-    # Analemma
+    # Lemniscata
 
-    crea_analemma(
+    crea_lemniscate_orarie(
         doc,
-        g_analemma,
+        g_lemniscata,
         p,
         x0,
         y0
@@ -2504,11 +2504,11 @@ def crea(**modifiche):
 
     print("Ore disegnate:", ore_illuminate(p))
 
-    print("Ora analemma:", p["ora_analemma"])
+    print("Ora lemniscata:", p["ora_lemniscata"])
 
-    print("Passo analemma:", p["passo_analemma_minuti"], "minuti")
+    print("Passo lemniscata:", p["passo_lemniscate_minuti"], "minuti")
 
-    print("Periodo analemma:", p["periodo_analemma"])
+    print("Periodo lemniscata:", p["periodo_lemniscata"])
 
     if p["modalita_diagnostica"]:
 
@@ -2519,7 +2519,7 @@ def crea(**modifiche):
         )
         print(
             "Analemmi estesi:",
-            p["disegna_analemma_oltre_illuminazione"]
+            p["disegna_lemniscate_oltre_illuminazione"]
         )
         print(
             "Riferimento linee orarie:",

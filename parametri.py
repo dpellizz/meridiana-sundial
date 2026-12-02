@@ -140,45 +140,45 @@ PARAMETRI = {
     "diametro_punti_data": 0.2,
 
     # --------------------------------------------------------
-    # ANALEMMA
+    # LEMNISCATE ORARIE
     # --------------------------------------------------------
 
-    # Se True, disegna l'analemma.
-    "crea_analemma": True,
+    # Se True, disegna le lemniscate orarie.
+    "crea_lemniscate_orarie": True,
 
-    # Se True, crea un analemma separato per ogni ora
+    # Se True, crea una lemniscata separata per ogni ora
     # in cui la superficie e' illuminata almeno un giorno
-    # dell'anno. Se False, usa solo ora_analemma.
-    "analemma_per_ogni_ora_illuminata": True,
+    # dell'anno. Se False, usa solo ora_lemniscata.
+    "lemniscate_per_ogni_ora_illuminata": True,
 
-    # Se True, disegna l'intero analemma geometrico, anche nei
+    # Se True, disegna l'intera lemniscata geometrica, anche nei
     # tratti in cui il Sole non illumina la superficie.
     # I tratti fuori dalla piastra vengono comunque esclusi.
-    "disegna_analemma_oltre_illuminazione": False,
+    "disegna_lemniscate_oltre_illuminazione": False,
 
-    # Ora dell'analemma singolo, in ore decimali.
+    # Ora della singola lemniscata, in ore decimali.
     # None seleziona automaticamente:
     # SUD = 12
     # EST = 9
     # OVEST = 15
     # ORIZZONTALE = 12
-    "ora_analemma": 12,
+    "ora_lemniscata": 12,
 
     # Intervallo tra gli analemmi quando sono attive tutte
     # le ore illuminate. Valori consigliati: 60, 30 oppure
     # 5 minuti.
-    "passo_analemma_minuti": 30,
+    "passo_lemniscate_minuti": 30,
 
     # Numero di campioni nell'arco di ogni giorno per ciascun
-    # analemma. 1 mantiene un campione al giorno.
-    "campioni_giornalieri_analemma": 4,
+    # lemniscata. 1 mantiene un campione al giorno.
+    "campioni_giornalieri_lemniscata": 4,
 
-    # Periodo dell'analemma:
+    # Periodo della lemniscata:
     # anno_intero, solstizio_invernale_estivo oppure
     # solstizio_estivo_invernale. Gli estremi sono inclusi.
-    "periodo_analemma": "anno_intero",
+    "periodo_lemniscata": "anno_intero",
 
-    # Riferimento temporale di linee orarie e analemma:
+    # Riferimento temporale di linee orarie e lemniscate:
     # solare_medio_locale, CET oppure CEST.
     "riferimento_orario": "CET",
 
@@ -259,7 +259,7 @@ PARAMETRI = {
     "spazio_linee_orarie": 5.0,
 
     # Spessore grafico degli analemmi in FreeCAD.
-    "spessore_analemma": 2.0,
+    "spessore_lemniscate": 2.0,
 
     # Distanza aggiuntiva delle etichette dalle geometrie, in mm.
     "margine_etichette": 1.0,
@@ -289,13 +289,13 @@ PARAMETRI = {
     "colore_curve_calendariali": (0.0, 0.0, 0.0),
 
     # Colore RGB degli analemmi.
-    #"colore_analemma": (0.75, 0.08, 0.60),
-    "colore_analemma": (1.0, 0.00, 0.00),
+    #"colore_lemniscate": (0.75, 0.08, 0.60),
+    "colore_lemniscate": (1.0, 0.00, 0.00),
 
     # Colori RGB per distinguere mezzore e intervalli di
     # cinque minuti quando vengono disegnati più analemmi.
-    "colore_analemma_mezzore": (0.10, 0.35, 0.80),
-    "colore_analemma_5_minuti": (0.45, 0.45, 0.45),
+    "colore_lemniscate_mezzore": (0.10, 0.35, 0.80),
+    "colore_lemniscate_5_minuti": (0.45, 0.45, 0.45),
 
     # Colore RGB dello gnomone.
     "colore_gnomone": (0.72, 0.72, 0.76),
@@ -355,20 +355,20 @@ CONFIGURAZIONE = {
         "istanti": PARAMETRI["istanti_da_rappresentare"],
         "diametro": PARAMETRI["diametro_punti_data"],
     },
-    "analemma": {
-        "abilitato": PARAMETRI["crea_analemma"],
+    "lemniscate": {
+        "abilitato": PARAMETRI["crea_lemniscate_orarie"],
         "per_ogni_ora_illuminata": PARAMETRI[
-            "analemma_per_ogni_ora_illuminata"
+            "lemniscate_per_ogni_ora_illuminata"
         ],
         "oltre_illuminazione": PARAMETRI[
-            "disegna_analemma_oltre_illuminazione"
+            "disegna_lemniscate_oltre_illuminazione"
         ],
         "ora": None,
-        "passo_minuti": PARAMETRI["passo_analemma_minuti"],
+        "passo_minuti": PARAMETRI["passo_lemniscate_minuti"],
         "campioni_giornalieri": PARAMETRI[
-            "campioni_giornalieri_analemma"
+            "campioni_giornalieri_lemniscata"
         ],
-        "periodo": PARAMETRI["periodo_analemma"],
+        "periodo": PARAMETRI["periodo_lemniscata"],
     },
     "tempo": {
         "anno": PARAMETRI["anno"],
@@ -406,7 +406,7 @@ CONFIGURAZIONE = {
         "limita_linee_orarie_ai_solstizi": PARAMETRI["limita_linee_orarie_ai_solstizi"],
         "tratto_linee_orarie": PARAMETRI["tratto_linee_orarie"],
         "spazio_linee_orarie": PARAMETRI["spazio_linee_orarie"],
-        "spessore_analemma": PARAMETRI["spessore_analemma"],
+        "spessore_lemniscate": PARAMETRI["spessore_lemniscate"],
         "margine_etichette": PARAMETRI["margine_etichette"],
         "dimensione_testo": PARAMETRI["dimensione_testo"],
         "dimensione_titolo": PARAMETRI["dimensione_titolo"],
@@ -419,9 +419,9 @@ CONFIGURAZIONE = {
         "linee_orarie": PARAMETRI["colore_linee_orarie"],
         "mezzogiorno": PARAMETRI["colore_mezzogiorno"],
         "curve_calendariali": PARAMETRI["colore_curve_calendariali"],
-        "analemma": PARAMETRI["colore_analemma"],
-        "analemma_mezzore": PARAMETRI["colore_analemma_mezzore"],
-        "analemma_5_minuti": PARAMETRI["colore_analemma_5_minuti"],
+        "lemniscate": PARAMETRI["colore_lemniscate"],
+        "lemniscate_mezzore": PARAMETRI["colore_lemniscate_mezzore"],
+        "lemniscate_5_minuti": PARAMETRI["colore_lemniscate_5_minuti"],
         "gnomone": PARAMETRI["colore_gnomone"],
     },
 }
@@ -502,7 +502,7 @@ def _appiattisci_configurazione(configurazione):
     posizione_punta = gnomone["posizione_punta"]
     curve = configurazione["curve_calendariali"]
     punti = configurazione["punti_data"]
-    analemma = configurazione["analemma"]
+    lemniscate = configurazione["lemniscate"]
     tempo = configurazione["tempo"]
     output = configurazione["output"]
     pdf = configurazione["pdf"]
@@ -550,19 +550,19 @@ def _appiattisci_configurazione(configurazione):
         ],
         "istanti_da_rappresentare": punti["istanti"],
         "diametro_punti_data": punti["diametro"],
-        "crea_analemma": analemma["abilitato"],
-        "analemma_per_ogni_ora_illuminata": analemma[
+        "crea_lemniscate_orarie": lemniscate["abilitato"],
+        "lemniscate_per_ogni_ora_illuminata": lemniscate[
             "per_ogni_ora_illuminata"
         ],
-        "disegna_analemma_oltre_illuminazione": analemma[
+        "disegna_lemniscate_oltre_illuminazione": lemniscate[
             "oltre_illuminazione"
         ],
-        "ora_analemma": analemma["ora"],
-        "passo_analemma_minuti": analemma["passo_minuti"],
-        "campioni_giornalieri_analemma": analemma[
+        "ora_lemniscata": lemniscate["ora"],
+        "passo_lemniscate_minuti": lemniscate["passo_minuti"],
+        "campioni_giornalieri_lemniscata": lemniscate[
             "campioni_giornalieri"
         ],
-        "periodo_analemma": analemma["periodo"],
+        "periodo_lemniscata": lemniscate["periodo"],
         "riferimento_orario": tempo["riferimento_orario"],
         "meridiano_centrale_fuso": tempo["meridiano_centrale_fuso"],
         "crea_linee_orarie": output["linee_orarie"],
@@ -587,7 +587,7 @@ def _appiattisci_configurazione(configurazione):
         "limita_linee_orarie_ai_solstizi": stile["limita_linee_orarie_ai_solstizi"],
         "tratto_linee_orarie": stile["tratto_linee_orarie"],
         "spazio_linee_orarie": stile["spazio_linee_orarie"],
-        "spessore_analemma": stile["spessore_analemma"],
+        "spessore_lemniscate": stile["spessore_lemniscate"],
         "margine_etichette": stile["margine_etichette"],
         "dimensione_testo": stile["dimensione_testo"],
         "dimensione_titolo": stile["dimensione_titolo"],
@@ -596,9 +596,9 @@ def _appiattisci_configurazione(configurazione):
         "colore_linee_orarie": colori["linee_orarie"],
         "colore_mezzogiorno": colori["mezzogiorno"],
         "colore_curve_calendariali": colori["curve_calendariali"],
-        "colore_analemma": colori["analemma"],
-        "colore_analemma_mezzore": colori["analemma_mezzore"],
-        "colore_analemma_5_minuti": colori["analemma_5_minuti"],
+        "colore_lemniscate": colori["lemniscate"],
+        "colore_lemniscate_mezzore": colori["lemniscate_mezzore"],
+        "colore_lemniscate_5_minuti": colori["lemniscate_5_minuti"],
         "colore_gnomone": colori["gnomone"],
     }
 
@@ -655,8 +655,8 @@ def get_parametri(**modifiche):
         )
         p = _appiattisci_configurazione(configurazione)
 
-    # Linee orarie e analemma condividono lo stesso riferimento.
-    p["riferimento_analemma"] = p["riferimento_orario"]
+    # Linee orarie e lemniscate condividono lo stesso riferimento.
+    p["riferimento_temporale_lemniscate"] = p["riferimento_orario"]
     p["riferimento_linee_orarie"] = p["riferimento_orario"]
 
     _verifica_numero(
@@ -820,9 +820,9 @@ def get_parametri(**modifiche):
 
         istanti_verificati.add(istante)
 
-    # Analemma automatico
+    # Lemniscata automatica
 
-    orari_analemma = {
+    orari_lemniscata = {
 
         "SUD": 12.0,
         "EST": 9.0,
@@ -834,17 +834,17 @@ def get_parametri(**modifiche):
 
     }
 
-    if p["ora_analemma"] is None:
+    if p["ora_lemniscata"] is None:
 
-        p["ora_analemma"] = orari_analemma[p["orientamento_quadrante"]]
+        p["ora_lemniscata"] = orari_lemniscata[p["orientamento_quadrante"]]
 
     _verifica_numero(
-        p["ora_analemma"],
-        "Ora analemma",
+        p["ora_lemniscata"],
+        "Ora lemniscata",
         0.0,
     )
-    if p["ora_analemma"] >= 24:
-        raise ValueError("Ora analemma non valida")
+    if p["ora_lemniscata"] >= 24:
+        raise ValueError("Ora lemniscata non valida")
 
     # Campionamento
 
@@ -860,8 +860,8 @@ def get_parametri(**modifiche):
     if not isinstance(p["disegna_curve_oltre_illuminazione"], bool):
         raise ValueError("Estensione curve non valida")
 
-    if not isinstance(p["crea_analemma"], bool):
-        raise ValueError("Parametro crea_analemma non valido")
+    if not isinstance(p["crea_lemniscate_orarie"], bool):
+        raise ValueError("Parametro crea_lemniscate_orarie non valido")
 
     if not isinstance(p["crea_linee_orarie"], bool):
         raise ValueError("Parametro crea_linee_orarie non valido")
@@ -869,27 +869,27 @@ def get_parametri(**modifiche):
     if not isinstance(p["crea_piastra"], bool):
         raise ValueError("Parametro crea_piastra non valido")
 
-    if not isinstance(p["analemma_per_ogni_ora_illuminata"], bool):
-        raise ValueError("Parametro analemma_per_ogni_ora_illuminata non valido")
+    if not isinstance(p["lemniscate_per_ogni_ora_illuminata"], bool):
+        raise ValueError("Parametro lemniscate_per_ogni_ora_illuminata non valido")
 
-    if not isinstance(p["disegna_analemma_oltre_illuminazione"], bool):
-        raise ValueError("Parametro disegna_analemma_oltre_illuminazione non valido")
+    if not isinstance(p["disegna_lemniscate_oltre_illuminazione"], bool):
+        raise ValueError("Parametro disegna_lemniscate_oltre_illuminazione non valido")
 
-    if p["periodo_analemma"] not in (
+    if p["periodo_lemniscata"] not in (
         "anno_intero",
         "solstizio_invernale_estivo",
         "solstizio_estivo_invernale"
     ):
-        raise ValueError("Periodo analemma non valido")
+        raise ValueError("Periodo lemniscata non valido")
 
-    if p["passo_analemma_minuti"] not in (60, 30, 5):
+    if p["passo_lemniscate_minuti"] not in (60, 30, 5):
         raise ValueError(
-            "Passo analemma ammesso: 60, 30 oppure 5 minuti"
+            "Passo lemniscata ammesso: 60, 30 oppure 5 minuti"
         )
 
     _verifica_numero(
-        p["campioni_giornalieri_analemma"],
-        "Campioni giornalieri analemma insufficienti",
+        p["campioni_giornalieri_lemniscata"],
+        "Campioni giornalieri lemniscata insufficienti",
         1,
         intero=True,
     )
@@ -958,7 +958,7 @@ def get_parametri(**modifiche):
         "spessore_linee",
         "spessore_riferimento_gnomone",
         "spessore_linee_orarie",
-        "spessore_analemma"
+        "spessore_lemniscate"
     ):
 
         _verifica_numero(p[nome], "Spessore: " + nome, 0.0)
@@ -1035,9 +1035,9 @@ def get_parametri(**modifiche):
         "colore_linee_orarie",
         "colore_mezzogiorno",
         "colore_curve_calendariali",
-        "colore_analemma",
-        "colore_analemma_mezzore",
-        "colore_analemma_5_minuti",
+        "colore_lemniscate",
+        "colore_lemniscate_mezzore",
+        "colore_lemniscate_5_minuti",
         "colore_gnomone"
     )
 
