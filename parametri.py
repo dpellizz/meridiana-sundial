@@ -27,8 +27,8 @@ PARAMETRI = {
     # Longitudine geografica in gradi decimali (-180, 180).
     # Est positivo, Ovest negativo.
     #
-    "latitudine": 45.0,
-    "longitudine": 11.0,
+    "latitudine": 41.8902, 
+    "longitudine": 12.4922,
     
     # --------------------------------------------------------
     # INCLINAZIONI DEL QUADRANTE
