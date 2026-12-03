@@ -25,7 +25,6 @@ PARAMETRI_ANTEPRIMA = {
     },
     "gnomone": {
         "altezza_gnomone": None,
-        "raggio": None,
         "raggio_punti_riferimento": None,
         "angolo_limite_nodus_rettangolare": None,
         "posizione_punta": {
@@ -174,6 +173,12 @@ def main():
                     radius = item.radius * scale
                     painter.drawEllipse(center, radius, radius)
                 elif isinstance(item, Rectangle):
+                    if item.fill:
+                        painter.setBrush(QtGui.QBrush(
+                            QtGui.QColor.fromRgbF(*item.fill)
+                        ))
+                    else:
+                        painter.setBrush(QtCore.Qt.NoBrush)
                     top_left = point(item.x, item.y + item.height)
                     painter.drawRect(QtCore.QRectF(
                         top_left.x(), top_left.y(),
@@ -201,7 +206,23 @@ def main():
             controls = QtWidgets.QWidget()
             controls_layout = QtWidgets.QVBoxLayout(controls)
             controls_layout.setContentsMargins(0, 0, 0, 0)
-            self.controls_layout = controls_layout
+            profile_layout = QtWidgets.QHBoxLayout()
+            profile_layout.addWidget(QtWidgets.QLabel("Profilo:"))
+            self.profile_combo = QtWidgets.QComboBox()
+            self.profile_combo.addItem("Configurazione generale", None)
+            for profile_name in PROFILI:
+                self.profile_combo.addItem(profile_name, profile_name)
+            active_profile_index = self.profile_combo.findData(PROFILO_ATTIVO)
+            if active_profile_index >= 0:
+                self.profile_combo.setCurrentIndex(active_profile_index)
+            profile_layout.addWidget(self.profile_combo, 1)
+            controls_layout.addLayout(profile_layout)
+            self.parameters_container = QtWidgets.QWidget()
+            self.parameters_layout = QtWidgets.QVBoxLayout(
+                self.parameters_container
+            )
+            self.parameters_layout.setContentsMargins(0, 0, 0, 0)
+            controls_layout.addWidget(self.parameters_container)
 
             scroll = QtWidgets.QScrollArea()
             scroll.setWidgetResizable(True)
@@ -214,6 +235,9 @@ def main():
             pdf_button = QtWidgets.QPushButton("Esporta PDF")
             svg_button.clicked.connect(self.export_svg)
             pdf_button.clicked.connect(self.export_pdf)
+            self.profile_combo.currentIndexChanged.connect(
+                self.profile_changed
+            )
             self.load_defaults()
             controls_layout.addWidget(self.status)
             controls_layout.addWidget(svg_button)
@@ -224,8 +248,116 @@ def main():
             self.setCentralWidget(panel)
             self.resize(1100, 700)
 
+        def _make_table_field(self, path, value):
+            is_curve_table = path[-2:] == ("curve_calendariali", "definizioni")
+            headers = (
+                ["Etichetta", "Mese", "Giorno", "Declinazione"]
+                if is_curve_table
+                else ["Mese", "Giorno", "Ora", "Minuti"]
+            )
+            table = QtWidgets.QTableWidget(0, len(headers))
+            table.setHorizontalHeaderLabels(headers)
+            table.setMinimumHeight(120)
+            table.setAlternatingRowColors(True)
+            table.horizontalHeader().setStretchLastSection(True)
+
+            def add_row(row):
+                row_index = table.rowCount()
+                table.insertRow(row_index)
+                for column, cell_value in enumerate(row):
+                    if (
+                        is_curve_table
+                        and column == 3
+                        and cell_value is None
+                    ):
+                        cell_value = "automatica"
+                    item = QtWidgets.QTableWidgetItem(
+                        "" if cell_value is None else str(cell_value)
+                    )
+                    table.setItem(row_index, column, item)
+
+            for row in value:
+                if is_curve_table:
+                    row = (
+                        row["etichetta"],
+                        row["mese"],
+                        row["giorno"],
+                        row["declinazione"],
+                    )
+                add_row(row)
+
+            buttons = QtWidgets.QWidget()
+            buttons_layout = QtWidgets.QHBoxLayout(buttons)
+            buttons_layout.setContentsMargins(0, 0, 0, 0)
+            add_button = QtWidgets.QPushButton("Aggiungi")
+            remove_button = QtWidgets.QPushButton("Elimina")
+            buttons_layout.addWidget(add_button)
+            buttons_layout.addWidget(remove_button)
+            buttons_layout.addStretch()
+
+            def add_default_row():
+                add_row(
+                    ("", 1, 1, 0.0)
+                    if is_curve_table
+                    else (1, 1, 12, 0)
+                )
+                self.schedule_refresh()
+
+            def remove_selected_rows():
+                rows = sorted(
+                    {index.row() for index in table.selectedIndexes()},
+                    reverse=True,
+                )
+                for row_index in rows:
+                    table.removeRow(row_index)
+                if rows:
+                    self.schedule_refresh()
+
+            add_button.clicked.connect(add_default_row)
+            remove_button.clicked.connect(remove_selected_rows)
+            table.itemChanged.connect(self.schedule_refresh)
+
+            container = QtWidgets.QWidget()
+            container_layout = QtWidgets.QVBoxLayout(container)
+            container_layout.setContentsMargins(0, 0, 0, 0)
+            container_layout.addWidget(table)
+            container_layout.addWidget(buttons)
+            container.table = table
+            container.is_curve_table = is_curve_table
+            return container
+
         def _make_field(self, path, value):
-            if isinstance(value, bool):
+            if path[-2:] in (
+                ("punti_data", "istanti"),
+                ("curve_calendariali", "definizioni"),
+            ):
+                field = self._make_table_field(path, value)
+                self.fields[path] = field
+                return field
+            elif path == ("lemniscate", "passo_minuti"):
+                field = QtWidgets.QComboBox()
+                for minutes in (60, 30, 15):
+                    field.addItem("%d minuti" % minutes, minutes)
+                field.setCurrentIndex(field.findData(value))
+                field.currentIndexChanged.connect(self.schedule_refresh)
+            elif path == ("lemniscate", "periodo"):
+                field = QtWidgets.QComboBox()
+                periods = (
+                    ("Anno intero", "anno_intero"),
+                    (
+                        "Dal solstizio invernale a quello estivo",
+                        "solstizio_invernale_estivo",
+                    ),
+                    (
+                        "Dal solstizio estivo a quello invernale",
+                        "solstizio_estivo_invernale",
+                    ),
+                )
+                for label, period in periods:
+                    field.addItem(label, period)
+                field.setCurrentIndex(field.findData(value))
+                field.currentIndexChanged.connect(self.schedule_refresh)
+            elif isinstance(value, bool):
                 field = QtWidgets.QCheckBox()
                 field.setChecked(value)
                 field.stateChanged.connect(self.schedule_refresh)
@@ -242,14 +374,52 @@ def main():
                 )
                 self._update_color_button(field)
             elif isinstance(value, (int, float)) and not isinstance(value, bool):
-                if isinstance(value, int):
+                integer_quadrant_fields = {
+                    "inclinazione_nord",
+                    "inclinazione_est",
+                    "larghezza",
+                    "altezza",
+                }
+                percentage_field = path in (
+                    ("gnomone", "posizione_punta", "posizione_x"),
+                    ("gnomone", "posizione_punta", "posizione_y"),
+                )
+                if percentage_field:
+                    field = QtWidgets.QSpinBox()
+                    field.setRange(0, 100)
+                    field.setSuffix(" %")
+                    field.setValue(round(value * 100))
+                    field.setProperty("percentage_value", True)
+                elif (
+                    isinstance(value, int)
+                    or (
+                        path[0] == "quadrante"
+                        and path[-1] in integer_quadrant_fields
+                    )
+                    or path in (
+                        ("lemniscate", "ora"),
+                        ("tempo", "meridiano_centrale_fuso"),
+                    )
+                ):
                     field = QtWidgets.QSpinBox()
                     field.setRange(-1000000, 1000000)
+                    if path == ("lemniscate", "ora"):
+                        field.setRange(0, 24)
                 else:
                     field = QtWidgets.QDoubleSpinBox()
                     field.setRange(-1000000.0, 1000000.0)
-                    field.setDecimals(6)
-                field.setValue(value)
+                    decimals = (
+                        2
+                        if (
+                            path[0] == "gnomone"
+                            or path[0] == "stile"
+                            or path == ("punti_data", "diametro")
+                        )
+                        else 6
+                    )
+                    field.setDecimals(decimals)
+                if not percentage_field:
+                    field.setValue(value)
                 field.valueChanged.connect(self.schedule_refresh)
             elif isinstance(value, str):
                 field = QtWidgets.QLineEdit(value)
@@ -312,24 +482,77 @@ def main():
                         self._make_field(current_path, value),
                     )
 
+        def _clear_parameters(self):
+            self.fields.clear()
+            while self.parameters_layout.count():
+                item = self.parameters_layout.takeAt(0)
+                if item.widget() is not None:
+                    item.widget().deleteLater()
+                elif item.layout() is not None:
+                    while item.layout().count():
+                        child = item.layout().takeAt(0)
+                        if child.widget() is not None:
+                            child.widget().deleteLater()
+
+        def profile_changed(self, _index):
+            self.load_defaults()
+
         def load_defaults(self):
+            self._clear_parameters()
             defaults = deepcopy(CONFIGURAZIONE)
-            if PROFILO_ATTIVO:
+            profile_name = self.profile_combo.currentData()
+            if profile_name:
                 defaults = _unisci_configurazione(
-                    defaults, PROFILI[PROFILO_ATTIVO]
+                    defaults, PROFILI[profile_name]
                 )
             defaults = _filtra_configurazione(
                 defaults, PARAMETRI_ANTEPRIMA
             )
-            self._add_parameters(self.controls_layout, defaults)
+            self._add_parameters(self.parameters_layout, defaults)
             self.refresh()
 
         def _field_value(self, field):
+            if hasattr(field, "table"):
+                rows = []
+                for row_index in range(field.table.rowCount()):
+                    row = []
+                    for column in range(field.table.columnCount()):
+                        item = field.table.item(row_index, column)
+                        text = item.text().strip() if item else ""
+                        if column == 0 and field.is_curve_table:
+                            row.append(text)
+                        elif (
+                            field.is_curve_table
+                            and column == 3
+                            and text.lower() in ("", "auto", "automatica")
+                        ):
+                            row.append(None)
+                        else:
+                            try:
+                                row.append(json.loads(text))
+                            except json.JSONDecodeError:
+                                row.append(text)
+                    rows.append(tuple(row))
+                if field.is_curve_table:
+                    return [
+                        {
+                            "etichetta": row[0],
+                            "mese": row[1],
+                            "giorno": row[2],
+                            "declinazione": row[3],
+                        }
+                        for row in rows
+                    ]
+                return rows
             if isinstance(field, QtWidgets.QCheckBox):
                 return field.isChecked()
             if isinstance(field, QtWidgets.QPushButton):
                 return list(field.property("color_value"))
+            if isinstance(field, QtWidgets.QComboBox):
+                return field.currentData()
             if isinstance(field, (QtWidgets.QSpinBox, QtWidgets.QDoubleSpinBox)):
+                if field.property("percentage_value"):
+                    return field.value() / 100.0
                 return field.value()
             text = field.text()
             if isinstance(field, QtWidgets.QLineEdit):
@@ -340,7 +563,7 @@ def main():
             return text
 
         def values(self):
-            values = {"profilo": PROFILO_ATTIVO}
+            values = {"profilo": self.profile_combo.currentData()}
             for path, field in self.fields.items():
                 current = values
                 for key in path[:-1]:

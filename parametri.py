@@ -165,8 +165,8 @@ PARAMETRI = {
     "ora_lemniscata": 12,
 
     # Intervallo tra gli analemmi quando sono attive tutte
-    # le ore illuminate. Valori consigliati: 60, 30 oppure
-    # 5 minuti.
+    # le ore illuminate. Valori ammessi: 60, 30 oppure
+    # 15 minuti.
     "passo_lemniscate_minuti": 30,
 
     # Numero di campioni nell'arco di ogni giorno per ciascun
@@ -363,7 +363,7 @@ CONFIGURAZIONE = {
         "oltre_illuminazione": PARAMETRI[
             "disegna_lemniscate_oltre_illuminazione"
         ],
-        "ora": None,
+        "ora": PARAMETRI["ora_lemniscata"],
         "passo_minuti": PARAMETRI["passo_lemniscate_minuti"],
         "campioni_giornalieri": PARAMETRI[
             "campioni_giornalieri_lemniscata"
@@ -843,7 +843,7 @@ def get_parametri(**modifiche):
         "Ora lemniscata",
         0.0,
     )
-    if p["ora_lemniscata"] >= 24:
+    if p["ora_lemniscata"] > 24:
         raise ValueError("Ora lemniscata non valida")
 
     # Campionamento
@@ -882,9 +882,9 @@ def get_parametri(**modifiche):
     ):
         raise ValueError("Periodo lemniscata non valido")
 
-    if p["passo_lemniscate_minuti"] not in (60, 30, 5):
+    if p["passo_lemniscate_minuti"] not in (60, 30, 15):
         raise ValueError(
-            "Passo lemniscata ammesso: 60, 30 oppure 5 minuti"
+            "Passo lemniscata ammesso: 60, 30 oppure 15 minuti"
         )
 
     _verifica_numero(
