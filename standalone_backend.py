@@ -250,7 +250,8 @@ def _capture_object(scene, obj):
         scene.add(Circle(layer, style, center.x, center.y, radius, style.color))
     elif shape.kind == "box":
         origin, width, height = shape.data
-        scene.add(Rectangle(layer, style, origin.x, origin.y, width, height, None))
+        fill = getattr(obj.ViewObject, "ShapeColor", style.color)
+        scene.add(Rectangle(layer, style, origin.x, origin.y, width, height, fill))
     elif hasattr(obj, "Text"):
         position = obj.Position
         text = "\n".join(str(value) for value in obj.Text)

@@ -279,7 +279,7 @@ Il passo può essere:
 ```text
 60   una lemniscata ogni ora
 30   una lemniscata ogni mezz'ora
-5    una lemniscata ogni cinque minuti
+15   una lemniscata ogni quindici minuti
 ```
 
 Quando `lemniscate_per_ogni_ora_illuminata` è disattivo, viene generata

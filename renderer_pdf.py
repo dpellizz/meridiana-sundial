@@ -49,9 +49,15 @@ def _content(scene, margin):
                  x + k, y - radius, x + radius, y - k, x + radius, y)
             )
         elif isinstance(item, Rectangle):
-            commands.append("%.6f %.6f %.6f %.6f re S" %
+            commands.append("%.6f %.6f %.6f %.6f re" %
                             (_pt(item.x + margin), _pt(item.y + margin),
                              _pt(item.width), _pt(item.height)))
+            if item.fill:
+                commands.append("%s rg f" % _color(item.fill))
+                commands.append("%s RG %.6f w S" %
+                                (_color(item.style.color), _pt(item.style.width)))
+            else:
+                commands.append("S")
         elif isinstance(item, Text):
             commands.extend([
                 "BT",
