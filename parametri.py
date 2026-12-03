@@ -219,14 +219,14 @@ PARAMETRI = {
     "percorso_svg": "/Users/dpellizz/Downloads/meridiana_1_1.svg",
 
     # Se True, crea titolo e informazioni descrittive.
-    "crea_etichette_descrittive": True,
+    "crea_etichette_descrittive": False,
 
     # Se True, crea le etichette delle ore.
-    "crea_etichette_ore": True,
+    "crea_etichette_ore": False,
 
     # Se True, crea le etichette di equinozi, solstizi e date
     # calendariali.
-    "crea_etichette_curve": True,
+    "crea_etichette_curve": False,
 
     # --------------------------------------------------------
     # VISUALIZZAZIONE
