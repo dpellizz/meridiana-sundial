@@ -52,7 +52,7 @@ PARAMETRI = {
     "altezza": 0.0,
 
     # Spessore della piastra, in mm.
-    "spessore_piastra": 2.0,
+    "spessore_piastra": 1.0,
 
     # --------------------------------------------------------
     # POSIZIONE PROIEZIONE PUNTA GNOMONE
