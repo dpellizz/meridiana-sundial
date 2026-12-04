@@ -16,7 +16,7 @@ def _escape(text):
 
 
 def _content(scene, margin):
-    commands = ["q", "1 0 0 -1 0 %.6f cm" % _pt(scene.height + margin)]
+    commands = ["q"]
     for item in scene.items:
         color = _color(item.style.color)
         commands.append("%s RG" % color)
@@ -53,9 +53,7 @@ def _content(scene, margin):
                             (_pt(item.x + margin), _pt(item.y + margin),
                              _pt(item.width), _pt(item.height)))
             if item.fill:
-                commands.append("%s rg f" % _color(item.fill))
-                commands.append("%s RG %.6f w S" %
-                                (_color(item.style.color), _pt(item.style.width)))
+                commands.append("%s rg B" % _color(item.fill))
             else:
                 commands.append("S")
         elif isinstance(item, Text):
