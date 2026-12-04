@@ -280,6 +280,7 @@ Il passo può essere:
 60   una lemniscata ogni ora
 30   una lemniscata ogni mezz'ora
 15   una lemniscata ogni quindici minuti
+5    una lemniscata ogni cinque minuti
 ```
 
 Quando `lemniscate_per_ogni_ora_illuminata` è disattivo, viene generata
@@ -290,8 +291,12 @@ I colori sono configurabili separatamente:
 ```python
 "colore_lemniscate": (1.0, 0.0, 0.0),
 "colore_lemniscate_mezzore": (0.10, 0.35, 0.80),
+"colore_lemniscate_15_minuti": (0.15, 0.60, 0.25),
 "colore_lemniscate_5_minuti": (0.45, 0.45, 0.45),
 ```
+
+Ogni lemniscata usa il colore dell'intervallo più grande a cui appartiene
+il suo orario: ore piene, mezzore, quarti d'ora, infine tutti gli altri orari.
 
 Il periodo può essere:
 

@@ -86,8 +86,8 @@ PARAMETRI_ANTEPRIMA = {
         "curve_calendariali": None,
         "lemniscate": None,
         "lemniscate_mezzore": None,
+        "lemniscate_15_minuti": None,
         "lemniscate_5_minuti": None,
-        "gnomone": None,
     },
 }
 
@@ -336,8 +336,14 @@ def main():
                 return field
             elif path == ("lemniscate", "passo_minuti"):
                 field = QtWidgets.QComboBox()
-                for minutes in (60, 30, 15):
-                    field.addItem("%d minuti" % minutes, minutes)
+                steps = (
+                    (60, "60 minuti"),
+                    (30, "30 minuti"),
+                    (15, "15 minuti"),
+                    (5, "5 minuti"),
+                )
+                for minutes, label in steps:
+                    field.addItem(label, minutes)
                 field.setCurrentIndex(field.findData(value))
                 field.currentIndexChanged.connect(self.schedule_refresh)
             elif path == ("lemniscate", "periodo"):

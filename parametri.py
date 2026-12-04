@@ -165,8 +165,8 @@ PARAMETRI = {
     "ora_lemniscata": 12,
 
     # Intervallo tra gli analemmi quando sono attive tutte
-    # le ore illuminate. Valori ammessi: 60, 30 oppure
-    # 15 minuti.
+    # le ore illuminate. Valori ammessi: 60, 30, 15 oppure
+    # 5 minuti.
     "passo_lemniscate_minuti": 30,
 
     # Numero di campioni nell'arco di ogni giorno per ciascun
@@ -292,9 +292,10 @@ PARAMETRI = {
     #"colore_lemniscate": (0.75, 0.08, 0.60),
     "colore_lemniscate": (1.0, 0.00, 0.00),
 
-    # Colori RGB per distinguere mezzore e intervalli di
-    # cinque minuti quando vengono disegnati più analemmi.
+    # Colori RGB per distinguere mezzore, quarti d'ora e intervalli
+    # di cinque minuti quando vengono disegnati più analemmi.
     "colore_lemniscate_mezzore": (0.10, 0.35, 0.80),
+    "colore_lemniscate_15_minuti": (0.15, 0.60, 0.25),
     "colore_lemniscate_5_minuti": (0.45, 0.45, 0.45),
 
     # Colore RGB dello gnomone.
@@ -421,6 +422,7 @@ CONFIGURAZIONE = {
         "curve_calendariali": PARAMETRI["colore_curve_calendariali"],
         "lemniscate": PARAMETRI["colore_lemniscate"],
         "lemniscate_mezzore": PARAMETRI["colore_lemniscate_mezzore"],
+        "lemniscate_15_minuti": PARAMETRI["colore_lemniscate_15_minuti"],
         "lemniscate_5_minuti": PARAMETRI["colore_lemniscate_5_minuti"],
         "gnomone": PARAMETRI["colore_gnomone"],
     },
@@ -598,6 +600,7 @@ def _appiattisci_configurazione(configurazione):
         "colore_curve_calendariali": colori["curve_calendariali"],
         "colore_lemniscate": colori["lemniscate"],
         "colore_lemniscate_mezzore": colori["lemniscate_mezzore"],
+        "colore_lemniscate_15_minuti": colori["lemniscate_15_minuti"],
         "colore_lemniscate_5_minuti": colori["lemniscate_5_minuti"],
         "colore_gnomone": colori["gnomone"],
     }
@@ -882,9 +885,9 @@ def get_parametri(**modifiche):
     ):
         raise ValueError("Periodo lemniscata non valido")
 
-    if p["passo_lemniscate_minuti"] not in (60, 30, 15):
+    if p["passo_lemniscate_minuti"] not in (60, 30, 15, 5):
         raise ValueError(
-            "Passo lemniscata ammesso: 60, 30 oppure 15 minuti"
+            "Passo lemniscata ammesso: 60, 30, 15 oppure 5 minuti"
         )
 
     _verifica_numero(
@@ -1037,6 +1040,7 @@ def get_parametri(**modifiche):
         "colore_curve_calendariali",
         "colore_lemniscate",
         "colore_lemniscate_mezzore",
+        "colore_lemniscate_15_minuti",
         "colore_lemniscate_5_minuti",
         "colore_gnomone"
     )

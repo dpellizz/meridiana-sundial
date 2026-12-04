@@ -888,6 +888,90 @@ def segmento_tra_solstizi(p, H, x0, y0):
     return a, b
 
 
+def posizione_etichetta_oltre_solstizio(p, inizio, fine):
+    """Centro dell'etichetta sul prolungamento del tratto orario.
+
+    Il numero va oltre uno dei due solstizi, fuori dalla fascia in cui
+    passano le lemniscate. Restituisce None se nessun estremo lascia
+    spazio dentro il quadrante.
+    """
+
+    dx = fine[0] - inizio[0]
+    dy = fine[1] - inizio[1]
+    lunghezza = math.hypot(dx, dy)
+
+    if lunghezza < 0.00001:
+        return None
+
+    distanza = p["dimensione_testo"] + 2.0 * p["margine_etichette"]
+
+    for estremo, verso in ((fine, 1.0), (inizio, -1.0)):
+        x = estremo[0] + verso * dx / lunghezza * distanza
+        y = estremo[1] + verso * dy / lunghezza * distanza
+
+        if punto_nel_quadrante(x, y, p):
+            return x, y
+
+    return None
+
+
+def crea_etichetta_su_linea_ora(
+    doc,
+    gruppo,
+    ora,
+    inizio,
+    fine,
+    z,
+    p
+):
+
+    if p["limita_linee_orarie_ai_solstizi"]:
+
+        centro = posizione_etichetta_oltre_solstizio(
+            p,
+            inizio,
+            fine
+        )
+
+        if centro is not None:
+
+            crea_etichetta_ora(
+
+                doc,
+                gruppo,
+                ora,
+                centro[0],
+                centro[1],
+                z,
+                p
+
+            )
+            return
+
+    posizione = 0.90
+    xt = inizio[0] + posizione * (fine[0] - inizio[0])
+
+    yt = inizio[1] + posizione * (fine[1] - inizio[1])
+
+    dx = fine[0] - inizio[0]
+    dy = fine[1] - inizio[1]
+    lunghezza = math.hypot(dx, dy)
+
+    crea_etichetta_ora(
+
+        doc,
+        gruppo,
+        ora,
+        xt,
+        yt,
+        z,
+        p,
+        -dy / lunghezza * p["dimensione_testo"],
+        dx / lunghezza * p["dimensione_testo"]
+
+    )
+
+
 def crea_linee_orarie_sud(
     doc,
     gruppo,
@@ -985,27 +1069,14 @@ def crea_linee_orarie_sud(
 
         if p["crea_etichette_ore"]:
 
-            posizione = 0.90
-            xt = inizio[0] + posizione * (fine[0] - inizio[0])
-
-            yt = inizio[1] + posizione * (fine[1] - inizio[1])
-
-            dx = fine[0] - inizio[0]
-            dy = fine[1] - inizio[1]
-            lunghezza = math.hypot(dx, dy)
-
-            crea_etichetta_ora(
-
+            crea_etichetta_su_linea_ora(
                 doc,
                 gruppo,
                 ora,
-                xt,
-                yt,
+                inizio,
+                fine,
                 z,
-                p,
-                -dy / lunghezza * p["dimensione_testo"],
-                dx / lunghezza * p["dimensione_testo"]
-
+                p
             )
 
 
@@ -1131,24 +1202,43 @@ def crea_linee_orarie_est_ovest(
                 punto_inizio[1] + punto_fine[1]
             ) / 2.0
 
-            if (
-                p["crea_etichette_ore"]
-                and punto_nel_quadrante(qx, qy, p)
-            ):
+            if p["crea_etichette_ore"]:
 
-                crea_etichetta_ora(
-
-                    doc,
-                    gruppo,
-                    ora,
-                    qx,
-                    qy,
-                    z,
+                centro = posizione_etichetta_oltre_solstizio(
                     p,
-                    p["dimensione_testo"],
-                    p["dimensione_testo"]
-
+                    punto_inizio,
+                    punto_fine
                 )
+
+                if centro is not None:
+
+                    crea_etichetta_ora(
+
+                        doc,
+                        gruppo,
+                        ora,
+                        centro[0],
+                        centro[1],
+                        z,
+                        p
+
+                    )
+
+                elif punto_nel_quadrante(qx, qy, p):
+
+                    crea_etichetta_ora(
+
+                        doc,
+                        gruppo,
+                        ora,
+                        qx,
+                        qy,
+                        z,
+                        p,
+                        p["dimensione_testo"],
+                        p["dimensione_testo"]
+
+                    )
 
 
 # ============================================================
@@ -1265,27 +1355,14 @@ def crea_linee_orarie_orizzontale(
 
         if p["crea_etichette_ore"]:
 
-            posizione = 0.90
-            xt = inizio[0] + posizione * (fine[0] - inizio[0])
-
-            yt = inizio[1] + posizione * (fine[1] - inizio[1])
-
-            dx = fine[0] - inizio[0]
-            dy = fine[1] - inizio[1]
-            lunghezza = math.hypot(dx, dy)
-
-            crea_etichetta_ora(
-
+            crea_etichetta_su_linea_ora(
                 doc,
                 gruppo,
                 ora,
-                xt,
-                yt,
+                inizio,
+                fine,
                 z,
-                p,
-                -dy / lunghezza * p["dimensione_testo"],
-                dx / lunghezza * p["dimensione_testo"]
-
+                p
             )
 
 
@@ -1588,6 +1665,9 @@ def colore_lemniscate(ora, p):
 
     if minuti == 30:
         return p["colore_lemniscate_mezzore"]
+
+    if minuti % 15 == 0:
+        return p["colore_lemniscate_15_minuti"]
 
     return p["colore_lemniscate_5_minuti"]
 
