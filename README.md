@@ -103,8 +103,10 @@ diagnostica sono mantenuti fuori dall'anteprima. La colonna è scorrevole quando
 i controlli non entrano nella finestra. I valori numerici, booleani e testuali
 sono modificabili direttamente; liste e colori sono modificabili come valori
 JSON (usare `null` per `None`), mentre i colori si scelgono con un color
-picker. Ogni modifica aggiorna automaticamente l'anteprima nella colonna
-destra.
+picker. Le inclinazioni `inclinazione_nord` e `inclinazione_est` accettano
+anche valori decimali, per esempio per inclinare il quadrante di un angolo
+pari alla latitudine. Ogni modifica aggiorna automaticamente l'anteprima nella
+colonna destra.
 
 Sono inoltre disponibili:
 
