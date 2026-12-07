@@ -120,12 +120,19 @@ def main():
         _unisci_configurazione,
     )
 
+    decimal_locale = QtCore.QLocale(
+        QtCore.QLocale.Language.Italian, QtCore.QLocale.Country.Italy
+    )
+    decimal_locale.setNumberOptions(
+        QtCore.QLocale.NumberOption.OmitGroupSeparator
+    )
+
     class Preview(QtWidgets.QWidget):
         def __init__(self):
             super().__init__()
             self.scene = None
             self.zoom = 1.0
-            self.setMinimumSize(500, 500)
+            self.setMinimumSize(800, 600)
 
         def set_scene(self, scene):
             self.scene = scene
@@ -381,11 +388,13 @@ def main():
                 self._update_color_button(field)
             elif isinstance(value, (int, float)) and not isinstance(value, bool):
                 integer_quadrant_fields = {
-                    "inclinazione_nord",
-                    "inclinazione_est",
                     "larghezza",
                     "altezza",
                 }
+                inclinazione_field = path in (
+                    ("quadrante", "inclinazione_nord"),
+                    ("quadrante", "inclinazione_est"),
+                )
                 percentage_field = path in (
                     ("gnomone", "posizione_punta", "posizione_x"),
                     ("gnomone", "posizione_punta", "posizione_y"),
@@ -396,7 +405,7 @@ def main():
                     field.setSuffix(" %")
                     field.setValue(round(value * 100))
                     field.setProperty("percentage_value", True)
-                elif (
+                elif not inclinazione_field and (
                     isinstance(value, int)
                     or (
                         path[0] == "quadrante"
@@ -420,10 +429,14 @@ def main():
                             path[0] == "gnomone"
                             or path[0] == "stile"
                             or path == ("punti_data", "diametro")
+                            or inclinazione_field
                         )
                         else 6
                     )
                     field.setDecimals(decimals)
+                    field.setLocale(decimal_locale)
+                    if inclinazione_field:
+                        field.setSingleStep(0.1)
                 if not percentage_field:
                     field.setValue(value)
                 field.valueChanged.connect(self.schedule_refresh)
