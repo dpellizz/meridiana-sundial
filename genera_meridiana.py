@@ -2,8 +2,8 @@
 
 import argparse
 
-from renderer_pdf import export_pdf
 from renderer_svg import export_svg
+from specchietto import esporta_pdf_con_specchietto
 from standalone_backend import generate_scene
 
 
@@ -21,7 +21,7 @@ def main():
     svg_path = args.svg or params["percorso_svg"]
     pdf_path = args.pdf or params["percorso_pdf"]
     export_svg(scene, svg_path)
-    export_pdf(scene, pdf_path, params["margine_pdf"])
+    esporta_pdf_con_specchietto(scene, params, pdf_path)
     print("SVG generato:", svg_path)
     print("PDF generato:", pdf_path)
 
