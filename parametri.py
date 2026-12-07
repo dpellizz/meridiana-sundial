@@ -29,6 +29,15 @@ PARAMETRI = {
     #
     "latitudine": 41.8902, 
     "longitudine": 12.4922,
+
+    # Dati descrittivi per lo specchietto informativo. None indica
+    # un dato non disponibile e viene riportato come tale.
+    # Altitudine in metri sul livello del mare.
+    "localita": None,
+    "paese": None,
+    "altitudine": None,
+    "autore": None,
+    "anno_realizzazione": None,
     
     # --------------------------------------------------------
     # INCLINAZIONI DEL QUADRANTE
@@ -312,6 +321,13 @@ CONFIGURAZIONE = {
     "luogo": {
         "latitudine": PARAMETRI["latitudine"],
         "longitudine": PARAMETRI["longitudine"],
+        "localita": PARAMETRI["localita"],
+        "paese": PARAMETRI["paese"],
+        "altitudine": PARAMETRI["altitudine"],
+    },
+    "realizzazione": {
+        "autore": PARAMETRI["autore"],
+        "anno_realizzazione": PARAMETRI["anno_realizzazione"],
     },
     "quadrante": {
         "inclinazione_nord": PARAMETRI["inclinazione_nord"],
@@ -499,6 +515,7 @@ def _verifica_data(mese, giorno, anno, nome):
 def _appiattisci_configurazione(configurazione):
 
     luogo = configurazione["luogo"]
+    realizzazione = configurazione["realizzazione"]
     quadrante = configurazione["quadrante"]
     gnomone = configurazione["gnomone"]
     posizione_punta = gnomone["posizione_punta"]
@@ -527,6 +544,11 @@ def _appiattisci_configurazione(configurazione):
     return {
         "latitudine": luogo["latitudine"],
         "longitudine": luogo["longitudine"],
+        "localita": luogo["localita"],
+        "paese": luogo["paese"],
+        "altitudine": luogo["altitudine"],
+        "autore": realizzazione["autore"],
+        "anno_realizzazione": realizzazione["anno_realizzazione"],
         "anno": tempo["anno"],
         "inclinazione_nord": quadrante["inclinazione_nord"],
         "inclinazione_est": quadrante["inclinazione_est"],
