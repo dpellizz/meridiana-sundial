@@ -6,9 +6,9 @@ import json
 import sys
 from copy import deepcopy
 
-from renderer_pdf import export_pdf
 from renderer_svg import export_svg
 from scene import Circle, Line, Polyline, Rectangle, Text
+from specchietto import esporta_pdf_con_specchietto
 from standalone_backend import generate_scene
 
 
@@ -617,7 +617,7 @@ def main():
             if not path or self.preview.scene is None:
                 return
             params = generate_scene(**self.values())[1]
-            export_pdf(self.preview.scene, path, params["margine_pdf"])
+            esporta_pdf_con_specchietto(self.preview.scene, params, path)
             self.status.setText("PDF salvato: %s" % path)
 
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication(sys.argv)

@@ -1,0 +1,8 @@
+# Dipendenze Python del progetto.
+#
+# pypdf: aggiunge la nota con lo specchietto informativo al PDF
+# esportato da FreeCAD. Va installato nell'interprete Python usato da FreeCAD.
+pypdf>=7.3
+
+# Anteprima grafica interattiva (anteprima.py).
+PySide6>=6.5

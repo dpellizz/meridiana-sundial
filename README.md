@@ -75,6 +75,19 @@ fanzolo_orizzontale
 La generazione standalone non richiede FreeCAD, Qt o ReportLab: il renderer
 SVG e il renderer PDF sono inclusi nel progetto.
 
+## Dipendenze
+
+Le dipendenze Python sono elencate in [`requirements.txt`](requirements.txt):
+
+```bash
+python3 -m pip install -r requirements.txt
+```
+
+- `pypdf` serve alla nota con lo specchietto informativo nei PDF esportati dal
+  generatore standalone, dall'anteprima e da FreeCAD. Quando si usa FreeCAD va
+  installato nell'interprete Python che esegue FreeCAD, non in quello di sistema.
+- `PySide6` serve solo per l'[anteprima grafica](#anteprima-grafica).
+
 ## Anteprima grafica
 
 Per aprire una finestra interattiva installare PySide6.
@@ -164,6 +177,28 @@ I parametri generali sono in [`parametri.py`](parametri.py). Un esempio:
 ```
 
 Dopo aver salvato il file, è sufficiente rigenerare il quadrante.
+
+### Luogo e realizzazione
+
+Esempio di profilo in [`profili_local.py`](profili_local.py) o nel template
+[`profili.py`](profili.py):
+
+```python
+"luogo": {
+    "latitudine": 45.7154,
+    "longitudine": 11.9579,
+    "localita": "Nome della località",
+    "paese": "Nome del paese",
+    "altitudine": None,  # metri s.l.m., se noti
+},
+"realizzazione": {
+    "autore": None,
+    "anno_realizzazione": None,
+},
+```
+
+I campi lasciati a `None` compaiono come "non specificato" (o "non disponibile"
+per l'altitudine), senza valori inventati.
 
 ### Orientamento
 
@@ -373,6 +408,27 @@ più adatti:
 "dimensione_titolo": 10.0,
 ```
 
+## Specchietto informativo
+
+Lo specchietto riporta, in categorie separate:
+
+- **Identificazione**: tipologia, località e paese.
+- **Dati geografici**: latitudine e longitudine in gradi, primi e secondi con
+  N/S ed E/O; altitudine, se disponibile.
+- **Riferimento astronomico**: tipo di ora indicata, linee orarie in tempo solare
+  vero locale, presenza dell'analemma, equazione del tempo e correzione
+  longitudinale. La correzione compare solo quando è applicata.
+- **Riferimento orario civile**: la lettura è riferita al CET (UTC+1). Durante
+  l'ora legale (CEST, UTC+2) occorre aggiungere un'ora alla lettura. La
+  meridiana non applica automaticamente il passaggio tra CET e CEST.
+- **Caratteristiche del quadrante**: orientamento, declinazione della parete,
+  dimensioni e tipo di gnomone.
+- **Realizzazione**: autore o progettista e anno di realizzazione.
+
+Lo specchietto non viene disegnato sul quadrante. Nei PDF esportati dal
+generatore standalone, dall'anteprima e da FreeCAD è inserito come nota
+(annotazione di testo) nell'angolo superiore sinistro.
+
 ## Architettura
 
 Il progetto sta evolvendo verso una separazione netta tra calcolo,
@@ -401,6 +457,7 @@ scene.py               primitive grafiche indipendenti
 standalone_backend.py  generatore 2D senza FreeCAD
 renderer_svg.py        esportazione SVG
 renderer_pdf.py        esportazione PDF
+specchietto.py         testo dello specchietto e nota nel PDF
 genera_meridiana.py    comando standalone
 anteprima.py           interfaccia grafica opzionale
 ```

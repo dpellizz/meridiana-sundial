@@ -14,6 +14,16 @@ LUOGO_ESEMPIO = {
     # Coordinate geografiche del luogo in gradi decimali.
     "latitudine": 0.0,
     "longitudine": 0.0,
+    # Dati opzionali: None viene mostrato come "non specificato" nello specchietto.
+    "localita": None,
+    "paese": None,
+    "altitudine": None,
+}
+
+REALIZZAZIONE_ESEMPIO = {
+    # Dati opzionali dello specchietto informativo.
+    "autore": None,
+    "anno_realizzazione": None,
 }
 
 PROFILI = {
@@ -21,6 +31,9 @@ PROFILI = {
     "esempio": {
         "luogo": {
             **LUOGO_ESEMPIO,
+        },
+        "realizzazione": {
+            **REALIZZAZIONE_ESEMPIO,
         },
         "quadrante": {
             # Inclinazione del quadrante rispetto al piano orizzontale.
