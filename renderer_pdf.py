@@ -59,28 +59,40 @@ def _content(scene, margin):
         elif isinstance(item, Text):
             commands.extend([
                 "BT",
-                "/F1 %.6f Tf" % _pt(item.size),
+                "/%s %.6f Tf" % ("F2" if item.bold else "F1", _pt(item.size)),
                 "%.6f %.6f Td" % (_pt(item.x + margin), _pt(item.y + margin)),
                 "(%s) Tj" % _escape(item.value),
                 "ET",
             ])
     commands.append("Q")
-    return "\n".join(commands).encode("ascii", "replace")
+    return "\n".join(commands).encode("cp1252", "replace")
 
 
-def export_pdf(scene: Scene, path, margin=0.0):
-    width = _pt(scene.width + 2 * margin)
-    height = _pt(scene.height + 2 * margin)
-    stream = _content(scene, margin)
+def export_pdf(scene: Scene, path, margin=0.0, pagine_aggiuntive=()):
+    """Scrive la scena come prima pagina, seguita dalle pagine aggiuntive."""
+    pagine = [(scene, margin)] + [(extra, 0.0) for extra in pagine_aggiuntive]
+    prima_pagina = 3
+    font_regolare = prima_pagina + 2 * len(pagine)
+    font_grassetto = font_regolare + 1
+    kids = " ".join("%d 0 R" % (prima_pagina + 2 * i) for i in range(len(pagine)))
     objects = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
-        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-        ("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.6f %.6f] "
-         "/Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>" %
-         (width, height)).encode(),
-        b"<< /Length %d >>\nstream\n" % len(stream) + stream + b"\nendstream",
-        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        ("<< /Type /Pages /Kids [%s] /Count %d >>" % (kids, len(pagine))).encode(),
     ]
+    for i, (pagina, pagina_margin) in enumerate(pagine):
+        width = _pt(pagina.width + 2 * pagina_margin)
+        height = _pt(pagina.height + 2 * pagina_margin)
+        stream = _content(pagina, pagina_margin)
+        objects.append(
+            ("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.6f %.6f] "
+             "/Resources << /Font << /F1 %d 0 R /F2 %d 0 R >> >> /Contents %d 0 R >>" %
+             (width, height, font_regolare, font_grassetto, prima_pagina + 2 * i + 1)).encode()
+        )
+        objects.append(b"<< /Length %d >>\nstream\n" % len(stream) + stream + b"\nendstream")
+    objects.extend([
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
+    ])
     output = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
     offsets = [0]
     for number, obj in enumerate(objects, start=1):

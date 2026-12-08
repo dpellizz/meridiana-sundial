@@ -77,16 +77,17 @@ SVG e il renderer PDF sono inclusi nel progetto.
 
 ## Dipendenze
 
-Le dipendenze Python sono elencate in [`requirements.txt`](requirements.txt):
+Le dipendenze Python sono elencate in [`requirements.txt`](requirements.txt).
+Il generatore standalone (`genera_meridiana.py`) non richiede pacchetti
+esterni: il PDF viene scritto direttamente dal renderer del progetto.
+Il file contiene solo `PySide6`, necessario per l'
+[anteprima grafica](#anteprima-grafica):
 
 ```bash
 python3 -m pip install -r requirements.txt
 ```
 
-- `pypdf` serve alla nota con lo specchietto informativo nei PDF esportati dal
-  generatore standalone, dall'anteprima e da FreeCAD. Quando si usa FreeCAD va
-  installato nell'interprete Python che esegue FreeCAD, non in quello di sistema.
-- `PySide6` serve solo per l'[anteprima grafica](#anteprima-grafica).
+Il PDF esportato da FreeCAD non contiene lo specchietto.
 
 ## Anteprima grafica
 
@@ -426,8 +427,10 @@ Lo specchietto riporta, in categorie separate:
 - **Realizzazione**: autore o progettista e anno di realizzazione.
 
 Lo specchietto non viene disegnato sul quadrante. Nei PDF esportati dal
-generatore standalone, dall'anteprima e da FreeCAD è inserito come nota
-(annotazione di testo) nell'angolo superiore sinistro.
+generatore standalone e dall'anteprima compare nella **seconda pagina** (A4),
+con il dettaglio dei parametri e le spiegazioni della meridiana. La prima
+pagina contiene sempre il quadrante. Il PDF esportato da FreeCAD non include
+lo specchietto.
 
 ## Architettura
 
@@ -457,7 +460,7 @@ scene.py               primitive grafiche indipendenti
 standalone_backend.py  generatore 2D senza FreeCAD
 renderer_svg.py        esportazione SVG
 renderer_pdf.py        esportazione PDF
-specchietto.py         testo dello specchietto e nota nel PDF
+specchietto.py         testo e seconda pagina A4 dello specchietto
 genera_meridiana.py    comando standalone
 anteprima.py           interfaccia grafica opzionale
 ```

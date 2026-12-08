@@ -37,8 +37,6 @@ from geometria import (
     gnomone_rettangolare
 )
 
-from specchietto import aggiungi_nota_specchietto_pdf
-
 
 def crea_etichetta_ora(
     doc,
@@ -373,13 +371,6 @@ def esporta_pdf_1_1(doc, p):
         tolleranza_pagina_mm = 0.2
         larghezza_pdf = (x_max - x_min) / punti_per_mm
         altezza_pdf = (y_max - y_min) / punti_per_mm
-        aggiungi_nota_specchietto_pdf(
-            percorso,
-            p,
-            gnomone_rettangolare(p),
-            pagina_altezza,
-            margine
-        )
 
     finally:
         impostazioni_svg.SetInt(
