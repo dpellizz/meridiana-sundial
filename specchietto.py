@@ -1,9 +1,14 @@
 """Specchietto informativo della meridiana, riutilizzabile senza FreeCAD."""
 
-import io
+import textwrap
 
 from astronomia import correzione_riferimento_minuti
 from renderer_pdf import export_pdf
+from scene import Line, Scene, Style, Text
+
+LARGHEZZA_A4 = 210.0
+ALTEZZA_A4 = 297.0
+MARGINE_PAGINA = 15.0
 
 
 def formatta_gradi_primi_secondi(valore, lettera_positiva, lettera_negativa):
@@ -96,18 +101,17 @@ def righe_specchietto(p, nodus_rettangolare):
         civili = [
             "Lettura riferita al CET (UTC+1)",
             "CET – Central European Time (UTC+1)",
-            "CEST – Central European Summer Time (UTC+2): durante l'ora",
-            "legale aggiungere un'ora alla lettura",
+            "CEST – Central European Summer Time (UTC+2)",
+            "Durante l'ora legale aggiungere un'ora alla lettura",
             "La meridiana non applica automaticamente il passaggio da CET a CEST",
         ]
     else:
         civili = [
             "Lettura riferita al CEST (UTC+2)",
             "CEST – Central European Summer Time (UTC+2): ora di riferimento",
-            "CET – Central European Time (UTC+1):",
-            "durante l'ora solare togliere un'ora alla lettura",
-            "La meridiana non applica automaticamente il passaggio",
-            "da CEST a CET",
+            "CET – Central European Time (UTC+1)",
+            "Durante l'ora solare togliere un'ora alla lettura",
+            "La meridiana non applica automaticamente il passaggio da CEST a CET",
         ]
 
     return (
@@ -170,50 +174,50 @@ def righe_specchietto(p, nodus_rettangolare):
     )
 
 
-def testo_specchietto(p, nodus_rettangolare):
-    blocchi = []
-    for titolo, righe in righe_specchietto(p, nodus_rettangolare):
-        blocchi.append("\n".join([titolo] + righe))
-    return "\n\n".join(blocchi)
+def pagina_specchietto(p, nodus_rettangolare):
+    """Costruisce una pagina A4 con il dettaglio dello specchietto."""
+    scena = Scene(LARGHEZZA_A4, ALTEZZA_A4)
+    stile = Style()
+    colore_separatore = (0.6, 0.6, 0.6)
+    larghezza_testo = 90
+    passo_riga = 5.2
+    y = ALTEZZA_A4 - MARGINE_PAGINA - 6.0
 
+    def aggiungi_testo(valore, dimensione, grassetto=False):
+        scena.add(Text(
+            layer="specchietto",
+            style=stile,
+            value=valore,
+            x=MARGINE_PAGINA,
+            y=y,
+            size=dimensione,
+            bold=grassetto,
+        ))
 
-def aggiungi_nota_specchietto_pdf(
-    percorso, p, nodus_rettangolare, pagina_altezza, margine
-):
-    try:
-        from pypdf import PdfReader, PdfWriter
-        from pypdf.annotations import Text
-    except ImportError:
-        raise RuntimeError(
-            "La nota dello specchietto nel PDF richiede il modulo pypdf"
-        )
-
-    punti_per_mm = 72.0 / 25.4
-    lato_icona = 12.0
-    x_icona = margine * punti_per_mm
-    y_icona = (pagina_altezza - margine) * punti_per_mm - lato_icona
-
-    nota = Text(
-        rect=(
-            x_icona,
-            y_icona,
-            x_icona + lato_icona,
-            y_icona + lato_icona,
-        ),
-        text=testo_specchietto(p, nodus_rettangolare),
-        open=True,
-    )
-
-    with open(percorso, "rb") as file_pdf:
-        lettore = PdfReader(io.BytesIO(file_pdf.read()))
-
-    scrittore = PdfWriter(clone_from=lettore)
-    scrittore.add_annotation(page_number=0, annotation=nota)
-
-    buffer_pdf = io.BytesIO()
-    scrittore.write(buffer_pdf)
-    with open(percorso, "wb") as file_pdf:
-        file_pdf.write(buffer_pdf.getvalue())
+    aggiungi_testo("Specchietto informativo della meridiana", 6.0, True)
+    y -= 9.0
+    for indice, (titolo, righe) in enumerate(
+        righe_specchietto(p, nodus_rettangolare)
+    ):
+        if indice > 0:
+            y -= 3.0
+        aggiungi_testo(titolo, 4.2, True)
+        scena.add(Line(
+            layer="specchietto",
+            style=Style(color=colore_separatore, width=0.2),
+            x1=MARGINE_PAGINA,
+            y1=y - 1.5,
+            x2=LARGHEZZA_A4 - MARGINE_PAGINA,
+            y2=y - 1.5,
+        ))
+        y -= 6.0
+        for riga in righe:
+            for linea in textwrap.wrap(
+                riga, larghezza_testo, subsequent_indent="   "
+            ):
+                aggiungi_testo(linea, 3.6)
+                y -= passo_riga
+    return scena
 
 
 def esporta_pdf_con_specchietto(scene, p, percorso):
@@ -221,12 +225,9 @@ def esporta_pdf_con_specchietto(scene, p, percorso):
     # che standalone_backend.generate_scene ha installato gli stub.
     from geometria import gnomone_rettangolare
 
-    margine = p["margine_pdf"]
-    export_pdf(scene, percorso, margine)
-    aggiungi_nota_specchietto_pdf(
+    export_pdf(
+        scene,
         percorso,
-        p,
-        gnomone_rettangolare(p),
-        scene.height + 2 * margine,
-        margine,
+        p["margine_pdf"],
+        [pagina_specchietto(p, gnomone_rettangolare(p))],
     )

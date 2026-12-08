@@ -56,6 +56,7 @@ class Text(Item):
     x: float = 0.0
     y: float = 0.0
     size: float = 12.0
+    bold: bool = False
 
 
 class Scene:
