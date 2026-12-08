@@ -35,19 +35,8 @@ def _testo_o_mancante(valore):
     return str(valore)
 
 
-def descrivi_declinazione_parete(p):
-    if p["tipo_quadrante"] != "VERTICALE":
-        return "non applicabile (quadrante non verticale)"
-
-    est = p["inclinazione_est"]
-    if abs(est) < 1e-9:
-        return "0.0° (parete rivolta a Sud)"
-    if abs(abs(est) - 180.0) < 1e-9:
-        return "180.0° (parete rivolta a Nord)"
-    return "%.1f° verso %s" % (
-        abs(est),
-        "Est" if est > 0 else "Ovest"
-    )
+def formatta_inclinazione(gradi):
+    return "%g°" % gradi
 
 
 def righe_specchietto(p, nodus_rettangolare):
@@ -153,7 +142,10 @@ def righe_specchietto(p, nodus_rettangolare):
             "CARATTERISTICHE DEL QUADRANTE",
             [
                 "Orientamento parete: " + p["orientamento_quadrante"],
-                "Declinazione parete: " + descrivi_declinazione_parete(p),
+                "Inclinazione: "
+                + formatta_inclinazione(p["inclinazione"]),
+                "Declinazione: "
+                + formatta_inclinazione(p["declinazione"]),
                 "Dimensioni quadrante: %g x %g mm"
                 % (p["larghezza"], p["altezza"]),
                 "Tipo di gnomone: " + (

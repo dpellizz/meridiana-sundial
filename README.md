@@ -117,7 +117,7 @@ diagnostica sono mantenuti fuori dall'anteprima. La colonna è scorrevole quando
 i controlli non entrano nella finestra. I valori numerici, booleani e testuali
 sono modificabili direttamente; liste e colori sono modificabili come valori
 JSON (usare `null` per `None`), mentre i colori si scelgono con un color
-picker. Le inclinazioni `inclinazione_nord` e `inclinazione_est` accettano
+picker. Le inclinazioni `inclinazione` e `declinazione` accettano
 anche valori decimali, per esempio per inclinare il quadrante di un angolo
 pari alla latitudine. Ogni modifica aggiorna automaticamente l'anteprima nella
 colonna destra.
@@ -206,18 +206,20 @@ per l'altitudine), senza valori inventati.
 Il piano base è orizzontale. L'orientamento si definisce con:
 
 ```python
-"inclinazione_nord": 0.0,
-"inclinazione_est": 0.0,
+"inclinazione": 0.0,
+"declinazione": 0.0,
 ```
 
-`inclinazione_nord` varia da `0` a `-90` gradi:
+`inclinazione` è l'angolo tra il piano del quadrante e l'orizzontale, da `0`
+a `90` gradi (valori positivi):
 
 ```text
   0°   piano orizzontale
--90°   piano verticale
+ 90°   piano verticale
 ```
 
-`inclinazione_est` ruota la normale del quadrante:
+`declinazione` è l'azimut della normale del quadrante, misurato dal meridiano
+sud, da `-180` a `180` gradi:
 
 ```text
    0°   Sud
@@ -230,20 +232,24 @@ Esempi:
 
 ```python
 # Sud
-"inclinazione_nord": -90.0,
-"inclinazione_est": 0.0,
+"inclinazione": 90.0,
+"declinazione": 0.0,
 
 # Est
-"inclinazione_nord": -90.0,
-"inclinazione_est": 90.0,
+"inclinazione": 90.0,
+"declinazione": 90.0,
 
 # Ovest
-"inclinazione_nord": -90.0,
-"inclinazione_est": -90.0,
+"inclinazione": 90.0,
+"declinazione": -90.0,
 
 # Nord
-"inclinazione_nord": -90.0,
-"inclinazione_est": 180.0,
+"inclinazione": 90.0,
+"declinazione": 180.0,
+
+# Piano inclinato di 45° rivolto a sud
+"inclinazione": 45.0,
+"declinazione": 0.0,
 ```
 
 ## Profili multipli
@@ -260,8 +266,8 @@ PROFILI = {
             "longitudine": 11.956828,
         },
         "quadrante": {
-            "inclinazione_nord": -90.0,
-            "inclinazione_est": 0.0,
+            "inclinazione": 90.0,
+            "declinazione": 0.0,
             "larghezza": 800.0,
             "altezza": 1000.0,
         },

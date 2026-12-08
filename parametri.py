@@ -27,15 +27,15 @@ PARAMETRI = {
     # Longitudine geografica in gradi decimali (-180, 180).
     # Est positivo, Ovest negativo.
     #
-    "latitudine": 41.8902, 
-    "longitudine": 12.4922,
+    "latitudine": 41.890251,
+    "longitudine": 12.492373,
 
     # Dati descrittivi per lo specchietto informativo. None indica
     # un dato non disponibile e viene riportato come tale.
     # Altitudine in metri sul livello del mare.
-    "localita": None,
-    "paese": None,
-    "altitudine": None,
+    "localita": "Colosseo, Roma",
+    "paese": "Italia",
+    "altitudine": 48.0,
     "autore": None,
     "anno_realizzazione": None,
     
@@ -43,12 +43,14 @@ PARAMETRI = {
     # INCLINAZIONI DEL QUADRANTE
     # --------------------------------------------------------
 
-    # Inclinazione rispetto al piano orizzontale: da -90 (verticale)
-    # a 0 (orizzontale).
-    "inclinazione_nord": -90.0,
+    # Inclinazione del piano rispetto all'orizzontale: da 0
+    # (orizzontale) a 90 (verticale).
+    "inclinazione": 90.0,
 
-    # Rotazione della normale verso Est/Ovest, da -180 a 180 gradi.
-    "inclinazione_est": 0.0,
+    # Declinazione: azimut della normale del quadrante misurato dal
+    # meridiano sud, da -180 a 180 gradi. 0 = Sud, +90 = Est,
+    # -90 = Ovest, +-180 = Nord.
+    "declinazione": 0.0,
 
     # --------------------------------------------------------
     # DIMENSIONI QUADRANTE (mm)
@@ -330,8 +332,8 @@ CONFIGURAZIONE = {
         "anno_realizzazione": PARAMETRI["anno_realizzazione"],
     },
     "quadrante": {
-        "inclinazione_nord": PARAMETRI["inclinazione_nord"],
-        "inclinazione_est": PARAMETRI["inclinazione_est"],
+        "inclinazione": PARAMETRI["inclinazione"],
+        "declinazione": PARAMETRI["declinazione"],
         "larghezza": PARAMETRI["larghezza"],
         "altezza": PARAMETRI["altezza"],
         "spessore_piastra": PARAMETRI["spessore_piastra"],
@@ -550,8 +552,8 @@ def _appiattisci_configurazione(configurazione):
         "autore": realizzazione["autore"],
         "anno_realizzazione": realizzazione["anno_realizzazione"],
         "anno": tempo["anno"],
-        "inclinazione_nord": quadrante["inclinazione_nord"],
-        "inclinazione_est": quadrante["inclinazione_est"],
+        "inclinazione": quadrante["inclinazione"],
+        "declinazione": quadrante["declinazione"],
         "larghezza": quadrante["larghezza"],
         "altezza": quadrante["altezza"],
         "spessore_piastra": quadrante["spessore_piastra"],
@@ -685,35 +687,35 @@ def get_parametri(**modifiche):
     p["riferimento_linee_orarie"] = p["riferimento_orario"]
 
     _verifica_numero(
-        p["inclinazione_nord"],
-        "Inclinazione Nord: usare gradi tra -90 e 0",
-        -90.0,
+        p["inclinazione"],
+        "Inclinazione: usare gradi tra 0 e 90",
         0.0,
+        90.0,
     )
     _verifica_numero(
-        p["inclinazione_est"],
-        "Inclinazione Est: usare gradi tra -180 e 180",
+        p["declinazione"],
+        "Declinazione: usare gradi tra -180 e 180",
         -180.0,
         180.0,
     )
 
-    inclinazione_nord = p["inclinazione_nord"]
-    inclinazione_est = p["inclinazione_est"]
+    inclinazione = p["inclinazione"]
+    declinazione = p["declinazione"]
     p["tipo_quadrante"] = (
-        "VERTICALE" if inclinazione_nord == -90.0 else "ORIZZONTALE"
+        "VERTICALE" if inclinazione == 90.0 else "ORIZZONTALE"
     )
-    if inclinazione_nord == -90.0:
-        if inclinazione_est == 0:
+    if inclinazione == 90.0:
+        if declinazione == 0:
             orientamento = "SUD"
-        elif inclinazione_est == 90:
+        elif declinazione == 90:
             orientamento = "EST"
-        elif inclinazione_est == -90:
+        elif declinazione == -90:
             orientamento = "OVEST"
-        elif abs(inclinazione_est) == 180:
+        elif abs(declinazione) == 180:
             orientamento = "NORD"
         else:
             orientamento = "VERTICALE"
-    elif inclinazione_nord == 0 and inclinazione_est == 0:
+    elif inclinazione == 0 and declinazione == 0:
         orientamento = "ORIZZONTALE"
     else:
         orientamento = "ORIZZONTALE_INCLINATO"
@@ -780,12 +782,12 @@ def get_parametri(**modifiche):
         segno_nord * math.cos(abs(latitudine)),
         math.sin(abs(latitudine)),
     )
-    inclinazione = math.radians(-inclinazione_nord)
-    est = math.radians(inclinazione_est)
+    normale_inclinazione = math.radians(p["inclinazione"])
+    declinazione = math.radians(p["declinazione"])
     normale = (
-        math.sin(inclinazione) * math.sin(est),
-        -math.sin(inclinazione) * math.cos(est),
-        math.cos(inclinazione),
+        math.sin(normale_inclinazione) * math.sin(declinazione),
+        -math.sin(normale_inclinazione) * math.cos(declinazione),
+        math.cos(normale_inclinazione),
     )
     componente_normale = abs(sum(
         asse_terrestre[indice] * normale[indice]

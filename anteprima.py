@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
+import traceback
 from copy import deepcopy
 
 from renderer_svg import export_svg
@@ -18,8 +19,8 @@ PARAMETRI_ANTEPRIMA = {
         "longitudine": None,
     },
     "quadrante": {
-        "inclinazione_nord": None,
-        "inclinazione_est": None,
+        "inclinazione": None,
+        "declinazione": None,
         "larghezza": None,
         "altezza": None,
     },
@@ -236,8 +237,10 @@ def main():
             scroll.setMinimumWidth(390)
             scroll.setWidget(controls)
 
-            self.status = QtWidgets.QLabel()
-            self.status.setWordWrap(True)
+            self.error_details = QtWidgets.QPlainTextEdit()
+            self.error_details.setReadOnly(True)
+            self.error_details.setMaximumHeight(180)
+            self.error_details.hide()
             svg_button = QtWidgets.QPushButton("Esporta SVG")
             pdf_button = QtWidgets.QPushButton("Esporta PDF")
             svg_button.clicked.connect(self.export_svg)
@@ -246,7 +249,7 @@ def main():
                 self.profile_changed
             )
             self.load_defaults()
-            controls_layout.addWidget(self.status)
+            controls_layout.addWidget(self.error_details)
             controls_layout.addWidget(svg_button)
             controls_layout.addWidget(pdf_button)
             controls_layout.addStretch()
@@ -370,6 +373,17 @@ def main():
                     field.addItem(label, period)
                 field.setCurrentIndex(field.findData(value))
                 field.currentIndexChanged.connect(self.schedule_refresh)
+            elif path == ("tempo", "riferimento_orario"):
+                field = QtWidgets.QComboBox()
+                references = (
+                    ("Ora solare media locale", "solare_medio_locale"),
+                    ("CET - ora solare dell'Europa centrale", "CET"),
+                    ("CEST - ora legale dell'Europa centrale", "CEST"),
+                )
+                for label, reference in references:
+                    field.addItem(label, reference)
+                field.setCurrentIndex(field.findData(value))
+                field.currentIndexChanged.connect(self.schedule_refresh)
             elif isinstance(value, bool):
                 field = QtWidgets.QCheckBox()
                 field.setChecked(value)
@@ -392,8 +406,8 @@ def main():
                     "altezza",
                 }
                 inclinazione_field = path in (
-                    ("quadrante", "inclinazione_nord"),
-                    ("quadrante", "inclinazione_est"),
+                    ("quadrante", "inclinazione"),
+                    ("quadrante", "declinazione"),
                 )
                 percentage_field = path in (
                     ("gnomone", "posizione_punta", "posizione_x"),
@@ -593,13 +607,34 @@ def main():
         def schedule_refresh(self):
             self.timer.start()
 
+        def _set_status(self, message):
+            self.statusBar().showMessage(message)
+
         def refresh(self):
             try:
                 scene, _params = generate_scene(**self.values())
                 self.preview.set_scene(scene)
-                self.status.setText("Anteprima aggiornata")
             except (ValueError, OSError, RuntimeError) as error:
-                self.status.setText("Errore: %s" % error)
+                self._show_error(error, expected=True)
+            except Exception as error:
+                self._show_error(error, expected=False)
+            else:
+                self.error_details.hide()
+                self._set_status("Anteprima aggiornata")
+
+        def _show_error(self, error, expected):
+            if expected:
+                self.error_details.hide()
+                self._set_status("Errore: %s" % error)
+                return
+            details = "".join(traceback.format_exception(error))
+            print(details, file=sys.stderr)
+            self.error_details.setPlainText(details)
+            self.error_details.show()
+            self._set_status(
+                "Errore imprevisto (%s): %s"
+                % (type(error).__name__, error)
+            )
 
         def export_svg(self):
             path, _ = QtWidgets.QFileDialog.getSaveFileName(
@@ -608,7 +643,7 @@ def main():
             if not path or self.preview.scene is None:
                 return
             export_svg(self.preview.scene, path)
-            self.status.setText("SVG salvato: %s" % path)
+            self._set_status("SVG salvato: %s" % path)
 
         def export_pdf(self):
             path, _ = QtWidgets.QFileDialog.getSaveFileName(
@@ -618,7 +653,7 @@ def main():
                 return
             params = generate_scene(**self.values())[1]
             esporta_pdf_con_specchietto(self.preview.scene, params, path)
-            self.status.setText("PDF salvato: %s" % path)
+            self._set_status("PDF salvato: %s" % path)
 
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication(sys.argv)
     window = Window()

@@ -12,18 +12,19 @@
 
 LUOGO_ESEMPIO = {
     # Coordinate geografiche del luogo in gradi decimali.
-    "latitudine": 0.0,
-    "longitudine": 0.0,
+    # Esempio: Colosseo, Roma (altitudine approssimata).
+    "latitudine": 41.890251,
+    "longitudine": 12.492373,
     # Dati opzionali: None viene mostrato come "non specificato" nello specchietto.
-    "localita": None,
-    "paese": None,
-    "altitudine": None,
+    "localita": "Colosseo, Roma",
+    "paese": "Italia",
+    "altitudine": 48.0,
 }
 
 REALIZZAZIONE_ESEMPIO = {
     # Dati opzionali dello specchietto informativo.
-    "autore": None,
-    "anno_realizzazione": None,
+    "autore": "dpellizz",
+    "anno_realizzazione": 2026,
 }
 
 PROFILI = {
@@ -36,10 +37,11 @@ PROFILI = {
             **REALIZZAZIONE_ESEMPIO,
         },
         "quadrante": {
-            # Inclinazione del quadrante rispetto al piano orizzontale.
-            "inclinazione_nord": -90.0,
-            # Orientamento del quadrante: Est positivo, Ovest negativo.
-            "inclinazione_est": 0.0,
+            # Inclinazione del quadrante rispetto all'orizzontale: 0 = piano
+            # orizzontale, 90 = piano verticale.
+            "inclinazione": 90.0,
+            # Declinazione: azimut della normale dal sud. 0 = Sud, +90 = Est.
+            "declinazione": 0.0,
             "larghezza": 300.0,
             "altezza": 300.0,
         },

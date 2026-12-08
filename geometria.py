@@ -12,9 +12,8 @@ from astronomia import vettore_sole
 
 def versori_quadrante(parametri):
     """Restituisce normale, asse X e asse Y del piano del quadrante."""
-    nord = math.radians(parametri["inclinazione_nord"])
-    est = math.radians(parametri["inclinazione_est"])
-    inclinazione = -nord
+    inclinazione = math.radians(parametri["inclinazione"])
+    est = math.radians(parametri["declinazione"])
     normale = (
         math.sin(inclinazione) * math.sin(est),
         -math.sin(inclinazione) * math.cos(est),
