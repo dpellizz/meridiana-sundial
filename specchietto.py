@@ -1,5 +1,6 @@
 """Specchietto informativo della meridiana, riutilizzabile senza FreeCAD."""
 
+import math
 import textwrap
 
 from astronomia import correzione_riferimento_minuti
@@ -37,6 +38,44 @@ def _testo_o_mancante(valore):
 
 def formatta_inclinazione(gradi):
     return "%g°" % gradi
+
+
+def righe_gnomone(p, nodus_rettangolare):
+    if nodus_rettangolare:
+        return [
+            "Altezza del nodus dal quadrante: %.1f mm"
+            % p["distanza_nodus_parete"],
+            "Larghezza della barra: %.1f mm" % p["lunghezza_gnomone"],
+            "Diametro della barra: %.1f mm" % (2.0 * p["raggio_gnomone"]),
+        ]
+
+    if p["orientamento_quadrante"] not in ("SUD", "ORIZZONTALE"):
+        return None
+
+    lunghezza = p["lunghezza_gnomone"]
+    latitudine = abs(p["latitudine"])
+    phi = math.radians(latitudine)
+
+    if p["orientamento_quadrante"] == "SUD":
+        cateto_orizzontale = lunghezza * math.sin(phi)
+        cateto_verticale = lunghezza * math.cos(phi)
+        riferimento_angolo = "verticale"
+        riferimento_complementare = "quadrante"
+    else:
+        cateto_orizzontale = lunghezza * math.cos(phi)
+        cateto_verticale = lunghezza * math.sin(phi)
+        riferimento_angolo = "quadrante"
+        riferimento_complementare = "verticale"
+
+    return [
+        "Lunghezza: %.1f mm" % lunghezza,
+        "Cateto orizzontale: %.1f mm" % cateto_orizzontale,
+        "Cateto verticale: %.1f mm" % cateto_verticale,
+        "Angolo dalla %s: %.1f gradi"
+        % (riferimento_angolo, latitudine),
+        "Angolo dal %s: %.1f gradi"
+        % (riferimento_complementare, 90.0 - latitudine),
+    ]
 
 
 def righe_specchietto(p, nodus_rettangolare):
@@ -103,7 +142,7 @@ def righe_specchietto(p, nodus_rettangolare):
             "La meridiana non applica automaticamente il passaggio da CEST a CET",
         ]
 
-    return (
+    sezioni = [
         (
             "IDENTIFICAZIONE",
             [
@@ -163,7 +202,16 @@ def righe_specchietto(p, nodus_rettangolare):
                 + _testo_o_mancante(p["anno_realizzazione"]),
             ],
         ),
-    )
+    ]
+
+    righe = righe_gnomone(p, nodus_rettangolare)
+    if righe is not None:
+        indice = [titolo for titolo, _ in sezioni].index(
+            "CARATTERISTICHE DEL QUADRANTE"
+        ) + 1
+        sezioni.insert(indice, ("GNOMONE", righe))
+
+    return tuple(sezioni)
 
 
 def pagina_specchietto(p, nodus_rettangolare):

@@ -229,15 +229,8 @@ PARAMETRI = {
     # Percorso dell'SVG esportato, relativo o assoluto.
     "percorso_svg": "/Users/dpellizz/Downloads/meridiana_1_1.svg",
 
-    # Se True, crea titolo e informazioni descrittive.
-    "crea_etichette_descrittive": False,
-
     # Se True, crea le etichette delle ore.
     "crea_etichette_ore": False,
-
-    # Se True, crea le etichette di equinozi, solstizi e date
-    # calendariali.
-    "crea_etichette_curve": False,
 
     # --------------------------------------------------------
     # VISUALIZZAZIONE
@@ -410,9 +403,7 @@ CONFIGURAZIONE = {
         "percorso": PARAMETRI["percorso_svg"],
     },
     "etichette": {
-        "descrittive": PARAMETRI["crea_etichette_descrittive"],
         "linee_orarie": PARAMETRI["crea_etichette_ore"],
-        "curve_calendariali": PARAMETRI["crea_etichette_curve"],
     },
     "stile": {
         "quota_z_geometrie": PARAMETRI["quota_z_geometrie"],
@@ -600,9 +591,7 @@ def _appiattisci_configurazione(configurazione):
         "margine_pdf": pdf["margine"],
         "esporta_svg_scala_1_1": svg["esporta_scala_1_1"],
         "percorso_svg": svg["percorso"],
-        "crea_etichette_descrittive": etichette["descrittive"],
         "crea_etichette_ore": etichette["linee_orarie"],
-        "crea_etichette_curve": etichette["curve_calendariali"],
         "quota_z_geometrie": stile["quota_z_geometrie"],
         "spessore_linee": stile["spessore_linee"],
         "spessore_riferimento_gnomone": stile[
@@ -921,11 +910,6 @@ def get_parametri(**modifiche):
         intero=True,
     )
 
-    if not isinstance(p["crea_etichette_descrittive"], bool):
-        raise ValueError(
-            "Parametro crea_etichette_descrittive non valido"
-        )
-
     if not isinstance(p["crea_gnomone"], bool):
         raise ValueError("Parametro crea_gnomone non valido")
 
@@ -956,9 +940,6 @@ def get_parametri(**modifiche):
 
     if not isinstance(p["crea_etichette_ore"], bool):
         raise ValueError("Parametro crea_etichette_ore non valido")
-
-    if not isinstance(p["crea_etichette_curve"], bool):
-        raise ValueError("Parametro crea_etichette_curve non valido")
 
     if not isinstance(p["linee_orarie_tratteggiate"], bool):
         raise ValueError("Parametro linee_orarie_tratteggiate non valido")

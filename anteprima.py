@@ -63,9 +63,7 @@ PARAMETRI_ANTEPRIMA = {
         "riferimento_gnomone": None,
     },
     "etichette": {
-        "descrittive": None,
         "linee_orarie": None,
-        "curve_calendariali": None,
     },
     "stile": {
         "spessore_linee": None,

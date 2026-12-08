@@ -65,44 +65,6 @@ def crea_etichetta_ora(
     )
 
 
-def crea_etichetta_curva(
-    doc,
-    gruppo,
-    etichetta,
-    punto,
-    tangente_x,
-    tangente_y,
-    lato,
-    z,
-    p
-):
-
-    dimensione = p["dimensione_testo"]
-    larghezza = len(etichetta) * dimensione * 0.6
-    lunghezza = math.hypot(tangente_x, tangente_y)
-
-    if lunghezza < 0.00001:
-        normale_x = 0.0
-        normale_y = 1.0
-
-    else:
-        normale_x = -tangente_y / lunghezza
-        normale_y = tangente_x / lunghezza
-
-    distanza = dimensione + 2.0 * p["margine_etichette"]
-
-    return crea_testo_nel_quadrante(
-        doc,
-        gruppo,
-        etichetta,
-        punto.x - larghezza / 2.0 + lato * distanza * normale_x,
-        punto.y - dimensione / 2.0 + lato * distanza * normale_y,
-        z,
-        dimensione,
-        p
-    )
-
-
 def esporta_pdf_1_1(doc, p):
 
     try:
@@ -1519,46 +1481,6 @@ def crea_curve_calendariali(
 
         )
 
-        # Riferimento a metà curva visibile
-
-        indici_validi = [
-            indice_punto
-            for indice_punto, punto in enumerate(punti)
-            if punto is not None
-        ]
-
-        if not indici_validi:
-            continue
-
-        posizione = len(indici_validi) // 2
-        indice_punto = indici_validi[posizione]
-        q = punti[indice_punto]
-
-        if (
-            p["crea_etichette_curve"]
-        ):
-
-            indice_precedente = indici_validi[max(0, posizione - 1)]
-            indice_successivo = indici_validi[
-                min(len(indici_validi) - 1, posizione + 1)
-            ]
-            precedente = punti[indice_precedente]
-            successivo = punti[indice_successivo]
-
-            crea_etichetta_curva(
-
-                doc,
-                gruppo,
-                etichetta,
-                q,
-                successivo.x - precedente.x,
-                successivo.y - precedente.y,
-                1.0 if indice % 2 == 0 else -1.0,
-                z,
-                p
-
-            )
-
 
 # ============================================================
 # ANALemma
@@ -1808,58 +1730,6 @@ def crea_punti_orari(doc, gruppo, p, x0, y0):
         oggetto.ViewObject.LineColor = nero
         oggetto.ViewObject.LineWidth = p["spessore_linee"]
         gruppo.addObject(oggetto)
-
-
-def crea_informazioni_gnomone(doc, gruppo, p, y_iniziale):
-
-    if p["orientamento_quadrante"] not in ("SUD", "ORIZZONTALE"):
-        return
-
-    lunghezza = p["lunghezza_gnomone"]
-    latitudine = abs(p["latitudine"])
-    phi = math.radians(latitudine)
-
-    if p["orientamento_quadrante"] == "SUD":
-        cateto_orizzontale = lunghezza * math.sin(phi)
-        cateto_verticale = lunghezza * math.cos(phi)
-        angolo = latitudine
-        riferimento_angolo = "verticale"
-        angolo_complementare = 90.0 - angolo
-        riferimento_complementare = "quadrante"
-    else:
-        cateto_orizzontale = lunghezza * math.cos(phi)
-        cateto_verticale = lunghezza * math.sin(phi)
-        angolo = latitudine
-        riferimento_angolo = "quadrante"
-        angolo_complementare = 90.0 - angolo
-        riferimento_complementare = "verticale"
-
-    righe = (
-        "GNOMONE: lunghezza %.1f mm" % lunghezza,
-        "Cateto orizzontale: %.1f mm" % cateto_orizzontale,
-        "Cateto verticale: %.1f mm" % cateto_verticale,
-        "Angolo dalla %s: %.1f gradi"
-        % (riferimento_angolo, angolo),
-        "Angolo dal %s: %.1f gradi"
-        % (riferimento_complementare, angolo_complementare),
-    )
-
-    dimensione = p["dimensione_testo"]
-    distanza = dimensione + 2.0
-    y = y_iniziale - distanza
-
-    for riga in righe:
-        crea_testo_nel_quadrante(
-            doc,
-            gruppo,
-            riga,
-            25.0,
-            y,
-            p["quota_z_geometrie"],
-            dimensione,
-            p
-        )
-        y -= distanza
 
 
 # ============================================================
@@ -2407,33 +2277,6 @@ def crea(**modifiche):
             p,
             x0,
             y0
-        )
-
-    # Titolo
-
-    if p["crea_etichette_descrittive"]:
-
-        crea_testo_nel_quadrante(
-
-            doc,
-            g_piastra,
-
-            "MERIDIANA SOLARE",
-
-            25,
-            p["altezza"] - 40,
-
-            p["quota_z_geometrie"],
-            p["dimensione_titolo"],
-            p
-
-        )
-
-        crea_informazioni_gnomone(
-            doc,
-            g_piastra,
-            p,
-            p["altezza"] - 125
         )
 
     # Ricalcolo
