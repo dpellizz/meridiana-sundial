@@ -45,6 +45,10 @@ import geometria
 import meridiana
 
 
+# I profili restano in memoria tra un'esecuzione e l'altra di FreeCAD
+for nome_profili in ("profili_local", "profili"):
+    sys.modules.pop(nome_profili, None)
+
 importlib.reload(parametri)
 
 importlib.reload(astronomia)
